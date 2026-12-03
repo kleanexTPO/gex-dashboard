@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="GexLevels">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/gex-dashboard/motivewave/GexLevels.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

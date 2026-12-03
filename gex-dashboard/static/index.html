@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEX Monitor</title>
+<style>
+@font-face { font-family: "Plex Sans"; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Sans"; font-weight: 500; font-display: swap; src: url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Sans"; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Sans"; font-weight: 700; font-display: swap; src: url(fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 500; font-display: swap; src: url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2"); }
+:root {
+  color-scheme: dark;
+  --bg: #06080b; --surface: #0c1015; --surface-2: #121820; --surface-3: #19202a; --border: #1c232d; --border-2: #283140;
+  --text: #e4e7ec; --text-2: #a0a7b3; --muted: #687180; --grid: #141a22; --accent: #3b82f6; --accent-bg: rgba(59,130,246,.14);
+  --pos: #1fb58f; --neg: #f0525f; --pos-bg: rgba(31,181,143,.13); --neg-bg: rgba(240,82,95,.13);
+  --hvl: #f2b635; --callres: #f0525f; --putsup: #1fb58f;
+  --gexline: #4b5970; --move: #7f8898; --spot: #ffffff; --price: #e4e7ec;
+  --callbar: #3b82f6; --putbar: #6c7585;
+  --cup: #1fb58f; --cup-line: #1fb58f; --cdown: #f0525f; --cdown-line: #f0525f;
+  --d0: #f0525f; --d1: #f5873a; --d2: #f2c94c; --d3: #1fb58f; --d4: #9a7cf4;
+  --ppx: #f2c94c; --pcall: #1fb58f; --pput: #f0525f; --pnet: #3b82f6;
+  --sans: "Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "Plex Mono", Consolas, ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #dfe2e7; --surface: #ffffff; --surface-2: #f4f5f7; --surface-3: #eaedf1; --border: #dde1e7; --border-2: #c9cfd8;
+    --text: #12161c; --text-2: #4a525e; --muted: #7c8592; --grid: #eef0f3; --accent: #1f62e0; --accent-bg: rgba(31,98,224,.1);
+    --pos: #0b8f6c; --neg: #d6343f; --pos-bg: rgba(11,143,108,.1); --neg-bg: rgba(214,52,63,.1);
+    --hvl: #b97c00; --callres: #d6343f; --putsup: #0b8f6c;
+    --gexline: #8b96a8; --move: #7c8592; --spot: #12161c; --price: #12161c;
+    --callbar: #1f62e0; --putbar: #9aa2ae;
+    --cup: #0b8f6c; --cup-line: #0b8f6c; --cdown: #d6343f; --cdown-line: #d6343f;
+    --d0: #d6343f; --d1: #e0661f; --d2: #c99a00; --d3: #0b8f6c; --d4: #6b4fd8;
+    --ppx: #b97c00; --pcall: #0b8f6c; --pput: #d6343f; --pnet: #1f62e0;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #dfe2e7; --surface: #ffffff; --surface-2: #f4f5f7; --surface-3: #eaedf1; --border: #dde1e7; --border-2: #c9cfd8;
+  --text: #12161c; --text-2: #4a525e; --muted: #7c8592; --grid: #eef0f3; --accent: #1f62e0; --accent-bg: rgba(31,98,224,.1);
+  --pos: #0b8f6c; --neg: #d6343f; --pos-bg: rgba(11,143,108,.1); --neg-bg: rgba(214,52,63,.1);
+  --hvl: #b97c00; --callres: #d6343f; --putsup: #0b8f6c;
+  --gexline: #8b96a8; --move: #7c8592; --spot: #12161c; --price: #12161c;
+  --callbar: #1f62e0; --putbar: #9aa2ae;
+  --cup: #0b8f6c; --cup-line: #0b8f6c; --cdown: #d6343f; --cdown-line: #d6343f;
+  --d0: #d6343f; --d1: #e0661f; --d2: #c99a00; --d3: #0b8f6c; --d4: #6b4fd8;
+  --ppx: #b97c00; --pcall: #0b8f6c; --pput: #d6343f; --pnet: #1f62e0;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body { margin: 0; color: var(--text); font: 12px/1.4 var(--sans); -webkit-font-smoothing: antialiased; }
+.mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+button, select, input { font-family: inherit; }
+.app { display: flex; flex-direction: column; gap: 1px; min-height: 100vh; }
+.pos { color: var(--pos); } .neg { color: var(--neg); }
+
+/* top bar */
+.topbar { display: flex; align-items: stretch; height: 44px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 9px; padding: 0 16px; border-right: 1px solid var(--border); white-space: nowrap; }
+.brand svg { display: block; }
+.brand b { font: 700 13px var(--sans); letter-spacing: .14em; }
+.brand span { font: 500 10px var(--sans); letter-spacing: .14em; color: var(--muted); }
+.tickers { display: flex; align-items: stretch; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.tickers button { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-content: center; text-align: left;
+  background: none; border: 0; border-right: 1px solid var(--border); padding: 0 14px; color: var(--text-2); cursor: pointer;
+  position: relative; min-width: 112px; }
+.tickers button:hover { background: var(--surface-2); }
+.tickers .sym { font: 600 12px var(--sans); letter-spacing: .04em; color: var(--text); }
+.tickers .rg { font: 600 9.5px var(--sans); letter-spacing: .08em; justify-self: end; align-self: center; }
+.tickers .q { font: 500 11.5px var(--mono); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.tickers .q2 { font: 11px var(--mono); color: var(--muted); justify-self: end; }
+.tickers button[aria-pressed="true"] { background: var(--surface-2); }
+.tickers button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+.tools { display: flex; align-items: center; gap: 6px; padding: 0 12px; border-left: 1px solid var(--border); }
+.field { display: inline-flex; align-items: center; gap: 6px; font: 600 10px var(--sans); letter-spacing: .1em; color: var(--muted); }
+select, input, .btn { height: 26px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border-2);
+  border-radius: 2px; padding: 0 8px; font: 500 12px var(--sans); }
+select { padding-right: 4px; cursor: pointer; }
+select:focus, input:focus, .btn:focus-visible, button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+input { width: 96px; font-family: var(--mono); }
+.btn { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+.btn:hover { color: var(--text); border-color: var(--muted); }
+.btn.icon { width: 26px; padding: 0; justify-content: center; }
+.record-btn { min-width: 76px; justify-content: center; font: 700 10px var(--sans); letter-spacing: .08em; }
+.record-btn.is-on { color: var(--neg); border-color: var(--neg); background: var(--neg-bg); }
+.record-btn.is-off { color: var(--text-2); }
+.record-btn.is-error { color: var(--hvl); border-color: var(--hvl); }
+.record-btn:disabled { opacity: .65; cursor: wait; }
+
+/* regime strip */
+.banner { display: flex; align-items: stretch; background: var(--surface); min-height: 34px; position: relative; overflow-x: auto; }
+.banner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--muted); }
+.banner.pos::before { background: var(--pos); } .banner.neg::before { background: var(--neg); }
+.banner > div { display: flex; align-items: center; gap: 8px; padding: 0 16px; border-right: 1px solid var(--border); white-space: nowrap; }
+.banner > div:first-child { padding-left: 18px; }
+.banner > div.grow { flex: 1; border-right: 0; justify-content: flex-end; color: var(--text-2); }
+.banner .k { font: 600 10px var(--sans); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.banner .v { font: 500 12.5px var(--mono); font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; font: 700 10px var(--sans); letter-spacing: .08em; padding: 3px 7px; border-radius: 2px;
+  background: var(--surface-3); color: var(--text-2); text-transform: uppercase; }
+.chip.pos { background: var(--pos-bg); color: var(--pos); } .chip.neg { background: var(--neg-bg); color: var(--neg); }
+
+/* panels */
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 1px; }
+.panel { background: var(--surface); min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: stretch; gap: 8px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border); padding: 0 10px 0 0; min-height: 38px; }
+.ph-title { display: flex; align-items: center; padding: 0 14px; font: 600 10.5px var(--sans); letter-spacing: .12em;
+  text-transform: uppercase; color: var(--text-2); min-height: 34px; border-bottom: 1px solid var(--border); }
+.ph-title .sub { margin-left: 10px; letter-spacing: .02em; text-transform: none; font-weight: 400; color: var(--muted); }
+.tabs { display: flex; align-items: stretch; }
+.tabs button { background: none; border: 0; color: var(--muted); padding: 0 14px; font: 500 12px var(--sans); cursor: pointer; position: relative; white-space: nowrap; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-pressed="true"] { color: var(--text); }
+.tabs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--accent); }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border-2); border-radius: 2px; height: 26px; overflow: hidden; }
+.seg button { background: none; color: var(--text-2); border: 0; border-right: 1px solid var(--border-2);
+  padding: 0 9px; font: 500 11.5px var(--sans); cursor: pointer; }
+.seg button:hover { color: var(--text); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.subbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 7px 14px; border-bottom: 1px solid var(--border); min-height: 32px; }
+.eyebrow { font: 600 10px var(--sans); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+#viewTitle { margin-right: auto; }
+#viewTitle b { color: var(--text); font-weight: 600; margin-right: 8px; letter-spacing: .06em; }
+.chartbox { position: relative; height: 640px; margin: 8px 6px 0 4px; }
+canvas { display: block; width: 100%; height: 100%; }
+.chainonly[hidden], .gexonly[hidden], .greekonly[hidden], .histonly[hidden] { display: none; }
+#cv { cursor: crosshair; } #cv.grab { cursor: grabbing; }
+#chartPanel:fullscreen { display: flex; flex-direction: column; background: var(--surface); }
+#chartPanel:fullscreen .chartbox { flex: 1; height: auto; min-height: 0; }
+#chartPanel:-webkit-full-screen { display: flex; flex-direction: column; background: var(--surface); width: 100%; height: 100%; }
+#chartPanel:-webkit-full-screen .chartbox { flex: 1; height: auto; min-height: 0; }
+.chartfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 14px 10px; border-top: 1px solid var(--border); margin-top: 6px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--text-2); font: 11px var(--sans); }
+.legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: 3px; margin-right: 5px; }
+.legend i.dash { border-top-style: dashed; }
+.legend i.box { width: 8px; height: 8px; border: 0; border-radius: 1px; vertical-align: 0; }
+.hint { color: var(--muted); font: 11px var(--sans); }
+.tip { position: absolute; pointer-events: none; background: var(--surface-3); border: 1px solid var(--border-2); border-radius: 2px;
+  padding: 7px 10px; font: 11.5px/1.6 var(--mono); color: var(--text-2); white-space: nowrap; display: none; z-index: 2; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.tip b { color: var(--text); font-weight: 500; }
+
+/* side */
+.side .quote { padding: 12px 14px 12px; border-bottom: 1px solid var(--border); }
+.side .name { color: var(--muted); font: 11px var(--mono); }
+.side .px { font: 500 28px/1.15 var(--mono); font-variant-numeric: tabular-nums; margin: 4px 0 2px; letter-spacing: -.01em; }
+.side .sym { font: 600 12px var(--sans); letter-spacing: .08em; display: flex; align-items: center; justify-content: space-between; }
+.side .grp { padding: 4px 14px 8px; border-bottom: 1px solid var(--border); }
+.side .grp:last-child { border-bottom: 0; }
+.side .gh { padding: 8px 0 4px; }
+.lv { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 27px; font: 12px var(--sans); }
+.lv + .lv { border-top: 1px solid var(--grid); }
+.lv > span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.lv .l { color: var(--text-2); display: flex; align-items: center; }
+.lv .l i { display: inline-block; width: 3px; height: 13px; margin-right: 9px; border-radius: 1px; }
+.lv .d { color: var(--muted); margin-left: 8px; display: inline-block; min-width: 50px; text-align: right; font-size: 11px; }
+.gexlist { display: grid; grid-template-columns: auto 1fr auto; gap: 0 12px; font: 12px var(--mono); font-variant-numeric: tabular-nums; }
+.gexlist > span { height: 22px; display: flex; align-items: center; }
+.gexlist > span:nth-child(3n) { justify-content: flex-end; }
+.gexlist .rk { color: var(--muted); font-size: 11px; }
+.note { margin: 10px 14px 14px; padding: 8px 10px; border-left: 2px solid var(--hvl); background: var(--surface-2); color: var(--text-2); font: 11.5px/1.5 var(--sans); }
+.note.err { border-left-color: var(--neg); }
+.status { color: var(--muted); font: 11.5px var(--sans); padding: 12px 14px; }
+
+/* sheet */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font: 12px var(--mono); font-variant-numeric: tabular-nums; }
+th { text-align: right; color: var(--muted); font: 600 10px var(--sans); letter-spacing: .1em; text-transform: uppercase;
+  padding: 0 14px; height: 30px; border-bottom: 1px solid var(--border); white-space: nowrap; background: var(--surface-2); }
+td { text-align: right; padding: 0 14px; height: 32px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+td.status { padding: 0 14px; text-align: left; }
+th:first-child, td:first-child { text-align: left; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--surface-2); }
+tbody tr[aria-selected="true"] { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent); }
+td.tk { font: 600 12px var(--sans); letter-spacing: .04em; }
+td .approx { color: var(--muted); font: 500 9.5px var(--sans); letter-spacing: .06em; margin-left: 6px; text-transform: uppercase; }
+.pill { font: 700 10px var(--sans); letter-spacing: .08em; padding: 3px 7px; border-radius: 2px; text-transform: uppercase; }
+.pill.pos { color: var(--pos); background: var(--pos-bg); } .pill.neg { color: var(--neg); background: var(--neg-bg); }
+footer { background: var(--surface); color: var(--muted); font: 11px/1.6 var(--sans); padding: 10px 16px 12px; flex: 1; }
+footer p { margin: 0; max-width: 1100px; }
+.statusbar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 16px;
+  background: var(--surface-2); border-top: 1px solid var(--border); font: 11px var(--mono); color: var(--muted); }
+.statusbar .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.statusbar .dot.live { background: var(--pos); box-shadow: 0 0 0 3px var(--pos-bg); }
+.statusbar .dot.err { background: var(--neg); }
+@media (max-width: 1000px) {
+  .main { grid-template-columns: 1fr; } .chartbox { height: 520px; }
+  .brand span { display: none; } .topbar { height: auto; flex-wrap: wrap; }
+  .tickers { order: 3; flex-basis: 100%; border-top: 1px solid var(--border); height: 42px; }
+  .tools { margin-left: auto; padding: 8px 12px; flex-wrap: wrap; }
+}
+
+/* Historical replay controls */
+.replaybar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; margin:0 6px;
+  background:var(--surface-2); border:1px solid var(--border); border-radius:3px; }
+.replaytag { color:var(--accent); font:700 10px var(--sans); letter-spacing:.12em; padding-right:5px; }
+.replayfield { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font:600 10px var(--sans); letter-spacing:.06em; }
+.replayfield input { width:126px; height:26px; }
+.replaybar input[type="range"] { flex:1 1 150px; min-width:100px; width:auto; accent-color:var(--accent); padding:0; }
+.replayclock { min-width:112px; text-align:center; color:var(--text-2); font:11px var(--mono); }
+@media (max-width:760px) {
+  .replaybar { gap:6px; }
+  .replayfield input { width:112px; }
+  .replayclock { min-width:90px; }
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="10" width="3" height="7" fill="var(--neg)"/><rect x="5.5" y="6" width="3" height="11" fill="var(--neg)" opacity=".6"/><rect x="10" y="3" width="3" height="14" fill="var(--pos)" opacity=".6"/><rect x="14.5" y="1" width="3" height="16" fill="var(--pos)"/></svg>
+      <b>GEX</b><span>MONITOR</span>
+    </div>
+    <nav class="tickers" id="tabs" role="group" aria-label="Ticker"></nav>
+    <div class="tools">
+      <label class="field">EXP
+      <select id="dte" aria-label="Expiries">
+        <option value="0">0DTE</option>
+        <option value="1">≤ 1 day</option>
+        <option value="7">≤ 1 week</option>
+        <option value="45" selected>≤ 45 days</option>
+        <option value="all">All DTE</option>
+      </select></label>
+      <button class="btn record-btn is-off" id="recordToggle" type="button" aria-pressed="false" title="Click to start recording">REC OFF</button>
+      <button class="btn icon" id="refresh" title="Refresh now" aria-label="Refresh">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 7a5 5 0 1 1-1.5-3.6M12 1.5V4H9.5"/></svg></button>
+      <button class="btn icon" id="theme" title="Light / dark" aria-label="Theme">
+        <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"><div>Loading…</div></div>
+
+  <div class="main">
+    <section class="panel" id="chartPanel">
+      <div class="panel-head">
+        <div class="tabs" id="views" role="group" aria-label="View">
+          <button data-view="levels">Levels</button>
+          <button data-view="chain">Price + GEX</button>
+          <button data-view="dte">GEX by DTE</button>
+          <button data-view="greeks">Greeks</button>
+          <button data-view="history">Levels over time</button>
+        </div>
+        <div class="controls">
+          <span class="chainonly seg" id="ctype" role="group" aria-label="Chart type">
+            <button data-ct="candles">Candles</button><button data-ct="line">Line</button></span>
+          <span class="chainonly seg" id="tfs" role="group" aria-label="Timeframe">
+            <button data-tf="5">5m</button><button data-tf="15">15m</button><button data-tf="30">30m</button><button data-tf="60">1h</button></span>
+          <span class="greekonly seg" id="gmetric" role="group" aria-label="Greek">
+            <button data-g="dex">Delta</button><button data-g="vanna">Vanna</button><button data-g="charm">Charm</button><button data-g="net">Gamma</button></span>
+          <span class="histonly seg" id="hmetric" role="group" aria-label="Lower panel">
+            <button data-h="total">GEX</button><button data-h="charm">Charm</button><button data-h="vanna">Vanna</button><button data-h="dex">Delta</button></span>
+          <select class="gexonly" id="zoom" aria-label="Price range" title="Price range shown"><option value="auto">Auto range</option><option value="0.015">±1.5%</option><option value="0.03">±3%</option><option value="0.05">±5%</option><option value="0.08">±8%</option></select>
+          <span class="seg" role="group" aria-label="Zoom">
+            <button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button><button id="zreset" title="Reset zoom (double-click chart)">Reset</button></span>
+          <button class="btn icon fsbtn" id="fs" title="Full screen (F)" aria-label="Full screen">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path id="fsIcon" d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg>
+            <span id="fsLabel" hidden>Full screen</span></button>
+        </div>
+      </div>
+      <div class="replaybar" id="replaybar" aria-label="Historical replay">
+        <span class="replaytag">REPLAY</span>
+        <label class="replayfield">Date <input type="date" id="replayDate" aria-label="Recorded date"></label>
+        <label class="replayfield">From <input type="time" id="replayStart" value="09:30" aria-label="Replay start time"></label>
+        <label class="replayfield">To <input type="time" id="replayEnd" value="16:00" aria-label="Replay end time"></label>
+        <button class="btn" id="replayPlay" type="button">Play</button>
+        <input type="range" id="replaySeek" min="0" max="0" value="0" step="1" aria-label="Replay timeline" disabled>
+        <span class="replayclock" id="replayClock">Choose a recorded date</span>
+        <button class="btn" id="replayLive" type="button">Live</button>
+      </div>
+      <div class="subbar">
+        <span class="eyebrow" id="viewTitle"></span>
+        <div class="pstats greekonly" id="gstats"></div>
+      </div>
+      <div class="chartbox" id="box">
+        <canvas id="cv" aria-label="Gamma exposure chart"></canvas>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="chartfoot">
+        <div class="legend" id="legend"></div>
+        <div class="hint" id="hint">Scroll to zoom · drag to pan · scroll over the price axis to zoom price · double-click to reset</div>
+      </div>
+    </section>
+    <aside class="panel side" id="side"></aside>
+  </div>
+
+  <section class="panel sheet">
+    <div class="ph-title">Key levels<span class="sub">All tickers · click a row to open it</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Ticker</th><th>Price</th><th>HVL</th><th>Call res.</th><th>Put sup.</th><th>Max pain</th><th>1D move</th><th>Net GEX</th><th>Regime</th></tr></thead>
+        <tbody id="sheet"></tbody>
+      </table>
+    </div>
+  </section>
+  <footer id="foot"></footer>
+  <div class="statusbar"><i class="dot" id="dot"></i><span id="status">Loading…</span></div>
+</div>
+
+<script>
+const INSTRUMENTS = ["SPY", "QQQ", "SPX", "NDX", "ES", "NQ"];
+const VIEWS = {
+  levels: "Net dealer gamma per strike · GEX 1–10 · HVL",
+  chain: "Price with dealer gamma per strike docked",
+  dte: "Gamma per strike · coloured by DTE",
+  greeks: "Delta, vanna and charm exposure per strike",
+  history: "HVL, walls and dealer greeks through the day",
+};
+const TIMEVIEWS = new Set(["history"]);
+const GREEK = {
+  dex: { name: "Delta exposure", pos: "Calls", neg: "Puts", tip: "Open-interest delta in $: calls add, puts subtract. Shows which way positioning leans." },
+  vanna: { name: "Vanna", pos: "Dealers buy if IV falls", neg: "Dealers sell if IV falls", tip: "Dealer hedge flow in $ if implied vol drops 1 point (flip the sign if IV rises)." },
+  charm: { name: "Charm", pos: "Dealers buy as time passes", neg: "Dealers sell as time passes", tip: "Dealer hedge flow in $ from one day of time decay (0DTE: from now to the close)." },
+  net: { name: "Gamma (GEX)", pos: "Positive GEX", neg: "Negative GEX", tip: "Dealer gamma per strike, as in the Levels view." },
+};
+const HMETRIC = { total: "Net GEX", charm: "Charm", vanna: "Vanna", dex: "Delta" };
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { return localStorage.getItem("gex." + k) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("gex." + k, v); } catch {} },
+};
+const state = { inst: store.get("inst", "ES"), view: store.get("view", "levels"), data: null, sheet: null,
+  candles: null, timer: null, next: 0, fut: "", hit: null,
+  tf: +store.get("tf", "5"), ctype: store.get("ctype", "candles"), vp: { win: null, price: null },
+  tw: null, sess: null, replay: { active: false, playing: false, days: [], times: [], filtered: [], index: 0, timer: null },
+  greek: store.get("greek", "charm"), hist: null, histErr: null, hmetric: store.get("hmetric", "total") };
+if (!GREEK[state.greek]) state.greek = "charm";
+if (!HMETRIC[state.hmetric]) state.hmetric = "total";
+if (!VIEWS[state.view]) state.view = "levels";
+$("dte").value = store.get("dte", "45");
+$("zoom").value = store.get("zoom", "auto");
+if (!$("zoom").value) $("zoom").value = "auto";
+const savedTheme = store.get("theme", "");
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmtB = (x) => {
+  if (x == null || isNaN(x)) return "–";
+  const a = Math.abs(x), s = x < 0 ? "-" : "";
+  if (a >= 1e9) return s + (a / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return s + (a / 1e6).toFixed(1) + "M";
+  if (a >= 1e3) return s + (a / 1e3).toFixed(0) + "K";
+  return s + a.toFixed(0);
+};
+const money = (x) => { const f = fmtB(x); return f === "–" ? f : f.startsWith("-") ? "-$" + f.slice(1) : "+$" + f; };
+const NYT = (t, o = { hour: "numeric", minute: "2-digit" }) => new Date(t * 1000).toLocaleTimeString("en-US", { timeZone: "America/New_York", ...o });
+const isEtf = (i) => i === "SPY" || i === "QQQ";
+const fmtP = (x, inst) => x == null || isNaN(x) ? "–" : x.toLocaleString("en-US", {
+  minimumFractionDigits: isEtf(inst) ? 2 : 0, maximumFractionDigits: isEtf(inst) || inst === "ES" || inst === "NQ" ? 2 : 1 });
+const fmtK = (x, inst) => x == null ? "–" : x.toLocaleString("en-US", { maximumFractionDigits: isEtf(inst) ? 2 : 0 });
+const dist = (lvl, spot) => (lvl == null || !spot) ? "" : ((lvl / spot - 1) * 100 >= 0 ? "+" : "") + ((lvl / spot - 1) * 100).toFixed(2) + "%";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------- controls ----------
+for (const i of INSTRUMENTS) {
+  const b = document.createElement("button");
+  b.innerHTML = `<span class="sym">${i}</span><span class="rg"></span><span class="q">–</span><span class="q2"></span>`;
+  b.dataset.inst = i; b.onclick = () => select(i);
+  $("tabs").appendChild(b);
+}
+document.querySelectorAll("#views button").forEach(b => b.onclick = () => {
+  state.view = b.dataset.view; store.set("view", state.view); state.vp.price = null; renderView();
+  state.tw = null;
+  if (state.view === "history") loadHistory();
+});
+$("dte").onchange = () => { store.set("dte", $("dte").value); if (state.replay.active) showReplayFrame(state.replay.index); else loadAll(); };
+$("zoom").onchange = () => { store.set("zoom", $("zoom").value); state.vp.price = null; draw(); };
+document.querySelectorAll("#tfs button").forEach(b => b.onclick = () => {
+  state.tf = +b.dataset.tf; store.set("tf", state.tf); state.vp = { win: null, price: null }; state.candles = null; renderView(); loadCandles();
+});
+document.querySelectorAll("#gmetric button").forEach(b => b.onclick = () => { state.greek = b.dataset.g; store.set("greek", state.greek); renderView(); });
+document.querySelectorAll("#hmetric button").forEach(b => b.onclick = () => { state.hmetric = b.dataset.h; store.set("hmetric", state.hmetric); renderView(); });
+document.querySelectorAll("#ctype button").forEach(b => b.onclick = () => { state.ctype = b.dataset.ct; store.set("ctype", state.ctype); renderView(); });
+$("zin").onclick = () => zoomBy(1 / 1.4);
+$("zout").onclick = () => zoomBy(1.4);
+$("zreset").onclick = resetZoom;
+$("refresh").onclick = () => { if (state.replay.active) exitReplay(); else loadAll(); };
+$("replayDate").onchange = loadReplayTimes;
+$("replayStart").onchange = loadReplayTimes;
+$("replayEnd").onchange = loadReplayTimes;
+$("replaySeek").onchange = () => { replayStop(); showReplayFrame(+$("replaySeek").value); };
+$("replayPlay").onclick = () => state.replay.playing ? replayStop() : startReplay();
+$("replayLive").onclick = exitReplay;
+$("theme").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  const nxt = cur === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = nxt; store.set("theme", nxt); renderAll();
+};
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", renderAll);
+new ResizeObserver(() => draw()).observe($("box"));
+
+// ---------- full screen ----------
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function toggleFullscreen() {
+  const panel = $("chartPanel");
+  if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else (panel.requestFullscreen || panel.webkitRequestFullscreen).call(panel);
+}
+function onFsChange() {
+  const on = !!fsEl();
+  $("fsLabel").textContent = on ? "Exit full screen" : "Full screen";
+  $("fsIcon").setAttribute("d", on ? "M5 1v4H1M13 5H9V1M9 13V9h4M1 9h4v4" : "M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9");
+  draw();
+}
+$("fs").onclick = toggleFullscreen;
+document.addEventListener("fullscreenchange", onFsChange);
+document.addEventListener("webkitfullscreenchange", onFsChange);
+document.addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|select|textarea/i.test(e.target.tagName)) toggleFullscreen();
+  if (fsEl() && ["1", "2", "3", "4", "5"].includes(e.key)) { state.view = ["levels", "chain", "dte", "greeks", "history"][+e.key - 1]; store.set("view", state.view); state.tw = null; renderView(); if (state.view === "history") loadHistory(); }
+});
+
+// ---------- data ----------
+async function getJSON(url) {
+  const r = await fetch(url, { cache: "no-store" });
+  const raw = await r.text();
+  let d;
+  try { d = raw ? JSON.parse(raw) : {}; }
+  catch {
+    const preview = raw.slice(0, 90).replace(/\s+/g, " ");
+    throw new Error(`Server returned non-JSON (${r.status}): ${preview}. Restart using the combined server.py fix.`);
+  }
+  if (!r.ok || d.error) throw new Error(d.error || r.statusText);
+  return d;
+}
+
+// ---------- recording status / control ----------
+function formatBytes(bytes) {
+  if (!bytes) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  let n = bytes, i = 0;
+  while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+  return `${n.toFixed(i ? 1 : 0)} ${units[i]}`;
+}
+async function refreshRecordStatus() {
+  const button = $("recordToggle");
+  if (!button) return;
+  try {
+    const s = await getJSON("/api/record");
+    const on = !!s.recording;
+    button.dataset.recording = on ? "true" : "false";
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+    button.classList.toggle("is-on", on);
+    button.classList.toggle("is-off", !on);
+    button.classList.remove("is-error");
+    button.textContent = on ? "● REC ON" : "REC OFF";
+    const dayText = (s.days || []).length ? (s.days || []).join(", ") : "no saved dates yet";
+    const snapText = `${s.snapshots || 0} snapshots this run`;
+    const errorText = s.error ? ` · ERROR: ${s.error}` : "";
+    button.title = `${on ? "Recording is ON" : "Recording is OFF"} · ${snapText} · ${formatBytes(s.bytes || 0)} saved · ${dayText}${errorText}. Click to ${on ? "stop" : "start"} recording.`;
+    if (s.error) {
+      button.classList.add("is-error");
+      button.textContent = "REC ERROR";
+    }
+  } catch (e) {
+    button.dataset.recording = "unknown";
+    button.classList.remove("is-on", "is-off");
+    button.classList.add("is-error");
+    button.textContent = "REC ?";
+    button.title = `Cannot read recording status: ${e.message}`;
+  }
+}
+async function toggleRecording() {
+  const button = $("recordToggle");
+  const currentlyOn = button.dataset.recording === "true";
+  button.disabled = true;
+  try {
+    await getJSON(`/api/record?on=${currentlyOn ? "0" : "1"}`);
+    await refreshRecordStatus();
+  } catch (e) {
+    button.classList.add("is-error");
+    button.textContent = "REC ERROR";
+    button.title = `Could not change recording state: ${e.message}`;
+  } finally {
+    button.disabled = false;
+  }
+}
+$("recordToggle").addEventListener("click", toggleRecording);
+refreshRecordStatus();
+setInterval(refreshRecordStatus, 5000);
+async function loadAll() {
+  if (state.replay.active) return;
+  clearTimeout(state.timer);
+  const dte = $("dte").value;
+  $("status").textContent = "Loading…";
+  let refresh = 60;
+  const [sheet, data] = await Promise.allSettled([
+    getJSON("/api/sheet?dte=" + dte),
+    getJSON(`/api/gex?inst=${state.inst}&dte=${dte}` + (state.fut ? "&fut=" + state.fut : "")),
+  ]);
+  if (sheet.status === "fulfilled") state.sheet = sheet.value;
+  if (data.status === "fulfilled") { state.data = data.value; refresh = data.value.refresh || 60; state.err = null; }
+  else state.err = data.reason.message;
+  renderAll();
+  loadCandles();
+  if (state.view === "history") loadHistory();
+  state.next = Date.now() + refresh * 1000;
+  state.timer = setTimeout(loadAll, refresh * 1000);
+}
+async function loadCandles() {
+  try { state.candles = (await getJSON(`/api/candles?inst=${state.inst}&tf=${state.tf}`)).candles; state.candleErr = null; }
+  catch (e) { state.candles = null; state.candleErr = e.message; }
+  if (state.view === "chain") draw();
+}
+async function loadHistory() {
+  try { state.hist = await getJSON(`/api/history?inst=${state.inst}&dte=${$("dte").value}`); state.histErr = null; }
+  catch (e) { state.histErr = e.message; }
+  if (state.view === "history") renderView();
+}
+
+function replayStop() {
+  if (state.replay.timer) clearInterval(state.replay.timer);
+  state.replay.timer = null;
+  state.replay.playing = false;
+  $("replayPlay").textContent = "Play";
+}
+function replayClockLabel() {
+  const t = state.replay.filtered[state.replay.index];
+  $("replayClock").textContent = t == null ? "No snapshots" : `${NYT(t)} ET`;
+}
+async function loadReplayDays() {
+  try {
+    const result = await getJSON(`/api/replay/days?inst=${state.inst}`);
+    state.replay.days = result.days || [];
+    const input = $("replayDate");
+    if (!state.replay.days.length) {
+      input.value = "";
+      state.replay.times = [];
+      state.replay.filtered = [];
+      $("replaySeek").disabled = true;
+      $("replayClock").textContent = "No recordings yet";
+      return;
+    }
+    input.min = state.replay.days[0];
+    input.max = state.replay.days[state.replay.days.length - 1];
+    if (!state.replay.days.includes(input.value)) input.value = state.replay.days[state.replay.days.length - 1];
+    await loadReplayTimes();
+  } catch (e) {
+    $("replayClock").textContent = "Replay unavailable";
+  }
+}
+async function loadReplayTimes() {
+  const wasActive = state.replay.active;
+  replayStop();
+  state.replay.active = wasActive;
+  const day = $("replayDate").value;
+  if (!day) return;
+  try {
+    const result = await getJSON(`/api/replay/times?inst=${state.inst}&day=${encodeURIComponent(day)}`);
+    state.replay.times = result.times || [];
+    const from = $("replayStart").value || "00:00";
+    const to = $("replayEnd").value || "23:59";
+    state.replay.filtered = state.replay.times.filter(t => {
+      const hhmm = NYT(t, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+      return hhmm >= from && hhmm <= to;
+    });
+    state.replay.index = 0;
+    const slider = $("replaySeek");
+    slider.min = 0;
+    slider.max = Math.max(0, state.replay.filtered.length - 1);
+    slider.value = 0;
+    slider.disabled = !state.replay.filtered.length;
+    replayClockLabel();
+    if (!state.replay.filtered.length) {
+      $("replayClock").textContent = "No snapshots in that time range";
+      if (wasActive) exitReplay();
+    } else if (wasActive) {
+      await showReplayFrame(0);
+    }
+  } catch (e) {
+    state.replay.times = [];
+    state.replay.filtered = [];
+    $("replaySeek").disabled = true;
+    $("replayClock").textContent = e.message;
+  }
+}
+async function showReplayFrame(index) {
+  const times = state.replay.filtered;
+  if (!times.length) return;
+  state.replay.index = Math.max(0, Math.min(times.length - 1, index));
+  $("replaySeek").value = state.replay.index;
+  replayClockLabel();
+  state.replay.active = true;
+  clearTimeout(state.timer);
+  const t = times[state.replay.index];
+  try {
+    const dte = $("dte").value;
+    const frame = await getJSON(`/api/replay/frame?inst=${state.inst}&day=${encodeURIComponent($("replayDate").value)}&t=${t}&dte=${dte}`);
+    state.data = frame;
+    state.err = null;
+    renderAll();
+    $("status").textContent = `REPLAY · ${state.inst} · ${$("replayDate").value} · ${NYT(t)} ET`;
+  } catch (e) {
+    state.err = e.message;
+    $("status").textContent = "Replay error: " + e.message;
+    draw();
+  }
+}
+async function startReplay() {
+  if (!state.replay.filtered.length) {
+    await loadReplayTimes();
+    if (!state.replay.filtered.length) return;
+  }
+  if (state.replay.index >= state.replay.filtered.length - 1) state.replay.index = 0;
+  replayStop();
+  await showReplayFrame(state.replay.index);
+  if (state.replay.filtered.length < 2) return;
+  state.replay.playing = true;
+  $("replayPlay").textContent = "Pause";
+  state.replay.timer = setInterval(() => {
+    if (state.replay.index >= state.replay.filtered.length - 1) {
+      replayStop();
+      return;
+    }
+    showReplayFrame(state.replay.index + 1);
+  }, 1000);
+}
+function exitReplay() {
+  replayStop();
+  state.replay.active = false;
+  $("replayClock").textContent = "Live";
+  loadAll();
+}
+function select(inst) {
+  if (inst === state.inst) return;
+  replayStop(); state.replay.active = false;
+  state.inst = inst; store.set("inst", inst);
+  state.data = null; state.candles = null; state.hist = null; state.fut = ""; state.vp = { win: null, price: null }; state.tw = null;
+  renderAll(); loadAll(); loadReplayDays();
+}
+setInterval(() => {
+  if (state.replay.active) return;
+  if (!state.data) return;
+  const s = Math.max(0, Math.round((state.next - Date.now()) / 1000));
+  $("dot").className = "dot " + (state.err ? "err" : "live");
+  $("status").textContent = `${state.data.source} · chain ${state.data.legs[0].asof || "n/a"} · updated ${state.data.computed_at} · next ${s}s`;
+}, 1000);
+
+// ---------- html parts ----------
+function renderAll() { renderTabs(); renderBanner(); renderSide(); renderSheet(); renderView(); renderFoot(); }
+function renderTabs() {
+  const rows = state.sheet ? state.sheet.rows : [];
+  document.querySelectorAll("#tabs button").forEach(b => {
+    const i = b.dataset.inst, r = rows.find(x => x.instrument === i);
+    b.setAttribute("aria-pressed", i === state.inst);
+    if (!r || r.spot == null) return;
+    const rg = regime(r), hvl = r.flip == null ? "" : dist(r.flip, r.spot);
+    b.querySelector(".q").textContent = fmtP(r.spot, i);
+    b.querySelector(".q2").textContent = hvl ? "HVL " + hvl : "";
+    const t = b.querySelector(".rg");
+    t.textContent = r.empty ? "" : rg.pos ? "+GEX" : "−GEX"; t.className = "rg " + (rg.pos ? "pos" : "neg");
+  });
+}
+function regime(d) {
+  if (!d || d.empty || d.flip == null) return { pos: (d?.total ?? 0) >= 0, above: null };
+  return { pos: d.spot >= d.flip, above: d.spot >= d.flip };
+}
+function renderBanner() {
+  const d = state.data, b = $("banner");
+  if (!d || d.empty) { b.className = "banner"; b.innerHTML = `<div>${state.err ? "Error: " + esc(state.err) : d?.empty ? "No open interest in this window" : "Loading…"}</div>`; return; }
+  const r = regime(d), i = d.instrument, c = r.pos ? "pos" : "neg";
+  const where = d.flip == null ? "No HVL in range" : `${r.above ? "Above" : "Below"} HVL`;
+  const cell = (k, v, cls = "") => `<div><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`;
+  b.className = "banner " + c;
+  b.innerHTML = `<div><span class="chip ${c}">${r.pos ? "Positive" : "Negative"} gamma</span><span class="k">${where}</span>
+      ${d.flip == null ? "" : `<span class="v">${fmtK(d.flip, i)}</span><span class="v ${c}" style="font-size:11px">${dist(d.flip, d.spot)}</span>`}</div>
+    ${cell("Net GEX", money(d.total), d.total >= 0 ? "pos" : "neg")}
+    ${cell("Call res", fmtK(d.call_wall, i))}${cell("Put sup", fmtK(d.put_wall, i))}
+    ${d.implied_move ? cell("1D range", fmtK(d.spot - d.implied_move, i) + " – " + fmtK(d.spot + d.implied_move, i)) : ""}
+    <div class="grow">${r.pos ? "Dealers dampen moves · expect mean reversion" : "Dealers amplify moves · expect trend / bigger ranges"}</div>`;
+}
+function renderSide() {
+  const d = state.data, side = $("side");
+  if (!d) { side.innerHTML = `<div class="status">${state.err ? esc(state.err) : "Loading " + state.inst + "…"}</div>`; return; }
+  const i = d.instrument;
+  if (d.empty) { side.innerHTML = `<div class="quote"><div class="sym">${i}</div></div><div class="note err">No open interest in this expiry window. Try a wider window.</div>`; return; }
+  const lv = (col, label, v, dash) => `<div class="lv"><span class="l"><i style="background:var(${col});${dash ? "opacity:.45" : ""}"></i>${label}</span>
+    <span>${fmtP(v, i)}<span class="d">${dist(v, d.spot)}</span></span></div>`;
+  const futs = i === "ES" || i === "NQ";
+  const ranked = d.key_strikes.map((k, n) => {
+    const row = d.strikes.find(r => r.strike === k);
+    return `<span class="rk">GEX ${n + 1}</span><span>${fmtK(k, i)}</span><span style="color:var(${row && row.net >= 0 ? "--pos" : "--neg"})">${money(row?.net)}</span>`;
+  }).join("");
+  const rg = regime(d);
+  side.innerHTML = `
+    <div class="quote">
+      <div class="sym">${i}<span class="chip ${rg.pos ? "pos" : "neg"}">${rg.pos ? "+GEX" : "−GEX"}</span></div>
+      <div class="px">${fmtP(d.spot, i)}</div>
+      <div class="name">${d.legs.map(l => `${l.symbol} ${fmtP(l.spot, l.symbol)}`).join(" · ")}</div>
+    </div>
+    <div class="grp"><div class="gh eyebrow">Key levels</div>
+      ${lv("--callres", "Call resistance", d.call_wall)}
+      ${d.implied_move ? lv("--move", "1D max", d.spot + d.implied_move, true) : ""}
+      ${lv("--hvl", "HVL (zero gamma)", d.flip)}
+      ${d.implied_move ? lv("--move", "1D min", d.spot - d.implied_move, true) : ""}
+      ${lv("--putsup", "Put support", d.put_wall)}
+      ${lv("--hvl", "Max pain", d.max_pain, true)}
+    </div>
+    <div class="grp"><div class="gh eyebrow">GEX 1–10</div>
+    <div class="gexlist">${ranked}</div></div>
+    <div class="grp"><div class="gh eyebrow">Positioning</div>
+      <div class="lv"><span class="l">Call / put GEX</span><span>${money(d.total_call)} / ${money(d.total_put)}</span></div>
+      <div class="lv"><span class="l">P/C OI ratio</span><span>${d.pc_oi_ratio?.toFixed(2) ?? "–"}</span></div>
+      ${futs ? `<label class="lv"><span class="l">Futures px override</span><input id="fut" type="number" step="0.25" placeholder="auto" value="${esc(state.fut)}"></label>` : ""}
+    </div>
+    ${d.note ? `<div class="note">${esc(d.note)}</div>` : ""}`;
+  if (futs) $("fut").onchange = (e) => { state.fut = e.target.value; loadAll(); };
+}
+function renderSheet() {
+  const rows = state.sheet ? state.sheet.rows : INSTRUMENTS.map(i => ({ instrument: i }));
+  $("sheet").innerHTML = rows.map(r => {
+    const i = r.instrument, sel = i === state.inst;
+    if (r.error || r.spot == null) return `<tr data-inst="${i}" aria-selected="${sel}"><td class="tk">${i}</td><td colspan="8" class="status">${r.error ? esc(r.error) : "Loading…"}</td></tr>`;
+    const rg = regime(r);
+    const approx = r.note ? `<span class="approx" title="${esc(r.note)}">est.</span>` : "";
+    return `<tr data-inst="${i}" aria-selected="${sel}"><td class="tk">${i}${approx}</td>
+      <td>${fmtP(r.spot, i)}</td><td>${fmtK(r.flip, i)}</td><td>${fmtK(r.call_wall, i)}</td><td>${fmtK(r.put_wall, i)}</td>
+      <td>${fmtK(r.max_pain, i)}</td><td>${r.implied_move ? "±" + fmtP(r.implied_move, i) : "–"}</td><td>${money(r.total)}</td>
+      <td>${r.empty ? "–" : `<span class="pill ${rg.pos ? "pos" : "neg"}">${rg.pos ? "Positive" : "Negative"}</span>`}</td></tr>`;
+  }).join("");
+  document.querySelectorAll("#sheet tr").forEach(tr => tr.onclick = () => select(tr.dataset.inst));
+}
+function renderView() {
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === state.view));
+  document.querySelectorAll(".chainonly").forEach(el => el.hidden = state.view !== "chain");
+  document.querySelectorAll(".gexonly").forEach(el => el.hidden = TIMEVIEWS.has(state.view));
+  document.querySelectorAll(".greekonly").forEach(el => el.hidden = state.view !== "greeks");
+  document.querySelectorAll(".histonly").forEach(el => el.hidden = state.view !== "history");
+  document.querySelectorAll("#gmetric button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === state.greek));
+  document.querySelectorAll("#hmetric button").forEach(b => b.setAttribute("aria-pressed", b.dataset.h === state.hmetric));
+  $("hint").textContent = TIMEVIEWS.has(state.view) ? "Scroll to zoom time · drag to pan · double-click to reset"
+    : "Scroll to zoom · drag to pan · scroll over the price axis to zoom price · double-click to reset";
+  document.querySelectorAll("#tfs button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.tf === state.tf));
+  document.querySelectorAll("#ctype button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ct === state.ctype));
+  $("viewTitle").innerHTML = `<b>${state.inst}</b>${VIEWS[state.view]}`;
+  const L = (col, label, kind = "") => `<span><i class="${kind}" style="${kind === "box" ? "background" : "border-top-color"}:var(${col})"></i>${label}</span>`;
+  const d = state.data;
+  if (state.view === "levels") $("legend").innerHTML = [L("--pos", "Positive GEX", "box"), L("--neg", "Negative GEX", "box"),
+    L("--callres", "Call resistance"), L("--hvl", "HVL"), L("--putsup", "Put support"), L("--gexline", "GEX 1–10"), L("--move", "1D max/min", "dash")].join("");
+  else if (state.view === "chain") $("legend").innerHTML = [(state.ctype === "line" ? L("--price", `Price (${state.tf === 60 ? "1h" : state.tf + "m"})`) : L("--cup", "Up bar", "box") + L("--cdown", "Down bar", "box")), L("--callbar", "Call gamma", "box"),
+    L("--putbar", "Put gamma", "box"), L("--callres", "Call resistance", "dash"), L("--hvl", "HVL", "dash"), L("--putsup", "Put support", "dash")].join("") +
+    (state.candleErr ? `<span>Price bars unavailable: ${esc(state.candleErr)}</span>` : "");
+  else if (state.view === "greeks") { const g = GREEK[state.greek];
+    $("legend").innerHTML = [L("--pos", g.pos, "box"), L("--neg", g.neg, "box"), L("--callres", "Call resistance"), L("--hvl", "HVL"), L("--putsup", "Put support")].join("") + `<span>${g.tip}</span>`;
+    renderGstats(); }
+  else if (state.view === "history") $("legend").innerHTML = [L("--ppx", state.inst + " price"), L("--hvl", "HVL", "dash"), L("--callres", "Call resistance"), L("--putsup", "Put support"),
+    L("--pos", HMETRIC[state.hmetric] + " +", "box"), L("--neg", HMETRIC[state.hmetric] + " −", "box")].join("") +
+    `<span>${state.hist?.window === 0 ? "0DTE window" : "≤ 45 day window"}</span>` +
+    (state.histErr ? `<span>Unavailable: ${esc(state.histErr)}</span>` : state.hist?.error ? `<span>Last poll failed: ${esc(state.hist.error)}</span>` : "");
+  else $("legend").innerHTML = (d?.dte_buckets || ["0DTE", "1-2d", "3-7d", "8-30d", "31d+"]).map((b, k) => L("--d" + k, b, "box")).join("") +
+    [L("--putsup", "Call wall", "dash"), L("--callres", "Put wall", "dash"), L("--hvl", "Max pain", "dash")].join("");
+  draw();
+}
+
+// ---------- canvas chart ----------
+function niceStep(range, n) {
+  const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+function setup() {
+  const cv = $("cv"), dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function textBox(ctx, x, y, text, fg, bg, align = "left", stroke) {
+  ctx.font = "500 10.5px " + css("--mono");
+  const tw = ctx.measureText(text).width + 10;
+  const bx = align === "right" ? x - tw : x;
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, y - 8, tw, 16, 1.5) : ctx.rect(bx, y - 8, tw, 16); ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.setLineDash([]); ctx.stroke(); }
+  ctx.fillStyle = fg; ctx.fillText(text, bx + 5, y + 4);
+  return tw;
+}
+function spread(labels, minGap, top, bottom) {
+  labels.sort((a, b) => a.y - b.y);
+  for (let k = 1; k < labels.length; k++) if (labels[k].y - labels[k - 1].y < minGap) labels[k].y = labels[k - 1].y + minGap;
+  for (let k = labels.length - 1; k >= 0; k--) {
+    const lim = k === labels.length - 1 ? bottom : labels[k + 1].y - minGap;
+    if (labels[k].y > lim) labels[k].y = lim;
+  }
+  labels.forEach(l => l.y = Math.max(top, l.y));
+  return labels;
+}
+function hline(ctx, x0, x1, y, color, width, dash) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, Math.round(y) + 0.5); ctx.lineTo(x1, Math.round(y) + 0.5); ctx.stroke(); ctx.restore();
+}
+
+function draw() {
+  const { ctx, w, h } = setup();
+  state.hit = null;
+  const d = state.data;
+  ctx.font = "11px " + css("--mono");
+  if (state.view === "history") return drawHistory(ctx, w, h);
+  if (!d || d.empty) { ctx.fillStyle = css("--muted"); ctx.fillText(d?.empty ? "No open interest in this window." : "Loading…", 16, 24); return; }
+  const inst = d.instrument, zsel = $("zoom").value;
+  const candles = state.view === "chain" ? (state.candles || []) : [];
+  const win = candleWindow(candles);
+  let lo, hi;
+  const vis = candles.slice(Math.max(0, Math.floor(win.i0)), Math.min(candles.length, Math.ceil(win.i1) + 1));
+  if (state.vp.price) ({ lo, hi } = state.vp.price);
+  else if (vis.length && zsel === "auto") {
+    lo = Math.min(...vis.map(c => c.low)); hi = Math.max(...vis.map(c => c.high));
+    const pad = Math.max((hi - lo) * 0.08, d.spot * 0.001); lo -= pad; hi += pad;
+  } else {
+    const z = zsel === "auto" ? 0.03 : +zsel;
+    lo = d.spot * (1 - z); hi = d.spot * (1 + z);
+  }
+  const P = { l: 70, r: w - 10, t: 12, b: h - 26 };
+  const Y = (p) => P.t + (hi - p) / (hi - lo) * (P.b - P.t);
+  const rows = d.strikes.filter(r => r.strike >= lo && r.strike <= hi);
+  const gaps = rows.slice(1).map((r, k) => r.strike - rows[k].strike).sort((a, b) => a - b);
+  const step = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 1;
+  const th = Math.max(1, Math.min(14, step / (hi - lo) * (P.b - P.t) * 0.78));
+
+  // price axis + horizontal grid
+  const ps = niceStep(hi - lo, 10);
+  ctx.textAlign = "right";
+  for (let p = Math.ceil(lo / ps) * ps; p <= hi; p += ps) {
+    hline(ctx, P.l, P.r, Y(p), css("--grid"), 1);
+    ctx.fillStyle = css("--text-2"); ctx.fillText(fmtK(p, inst), P.l - 8, Y(p) + 4);
+  }
+  ctx.textAlign = "left";
+  ctx.strokeStyle = css("--border"); ctx.lineWidth = 1; ctx.strokeRect(P.l + 0.5, P.t + 0.5, P.r - P.l, P.b - P.t);
+
+  const ctxObj = { ctx, w, h, P, Y, rows, th, inst, d, lo, hi, win };
+  if (state.view === "levels") drawLevels(ctxObj);
+  else if (state.view === "greeks") drawGreeks(ctxObj);
+  else if (state.view === "chain") drawChain(ctxObj, candles);
+  else drawDte(ctxObj);
+  state.hit = { P, Y, lo, hi, rows, step, inst, view: state.view, extra: ctxObj.hitExtra };
+}
+
+function xAxisMoney(ctx, P, X, maxAbs) {
+  const s = niceStep(maxAbs * 2, Math.max(4, Math.min(6, Math.floor((P.r - P.l) / 110))));
+  ctx.textAlign = "center"; ctx.fillStyle = css("--muted");
+  for (let v = -Math.floor(maxAbs / s) * s; v <= maxAbs; v += s) {
+    const x = X(v);
+    ctx.strokeStyle = css("--grid"); ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, P.t); ctx.lineTo(Math.round(x) + 0.5, P.b); ctx.stroke();
+    ctx.fillText(v === 0 ? "0" : fmtB(v), x, P.b + 18);
+  }
+  ctx.strokeStyle = css("--muted"); ctx.beginPath(); ctx.moveTo(Math.round(X(0)) + 0.5, P.t); ctx.lineTo(Math.round(X(0)) + 0.5, P.b); ctx.stroke();
+  ctx.textAlign = "left";
+}
+
+function levelLines(o, list) {
+  // list: {price, color, width, dash, label, side}
+  const { ctx, P, Y, lo, hi } = o;
+  const left = [], right = [];
+  for (const l of list) {
+    if (l.price == null || l.price < lo || l.price > hi) continue;
+    hline(ctx, P.l, P.r, Y(l.price), l.color, l.width || 1, l.dash);
+    (l.side === "left" ? left : right).push({ ...l, y: Y(l.price) });
+  }
+  spread(left, 18, P.t + 9, P.b - 9).forEach(l => textBox(ctx, P.l + 5, l.y, l.label, l.fg || "#0b0b0b", l.bg || l.color, "left", l.stroke));
+  spread(right, 18, P.t + 9, P.b - 9).forEach(l => textBox(ctx, P.r - 5, l.y, l.label, l.fg || "#0b0b0b", l.bg || l.color, "right", l.stroke));
+}
+
+function standardLevels(o) {
+  const { d, inst } = o;
+  const L = [
+    { price: d.call_wall, color: css("--callres"), width: 2, label: "CALL RESISTANCE " + fmtK(d.call_wall, inst) },
+    { price: d.put_wall, color: css("--putsup"), width: 2, label: "PUT SUPPORT " + fmtK(d.put_wall, inst) },
+    { price: d.flip, color: css("--hvl"), width: 2.5, label: "HVL " + fmtK(d.flip, inst) },
+    { price: d.spot, color: css("--spot"), width: 1, dash: [2, 3], label: "SPOT " + fmtP(d.spot, inst), side: "left", fg: css("--bg") },
+  ];
+  if (d.implied_move) {
+    L.push({ price: d.spot + d.implied_move, color: css("--move"), dash: [5, 4], label: "1D MAX " + fmtK(d.spot + d.implied_move, inst) });
+    L.push({ price: d.spot - d.implied_move, color: css("--move"), dash: [5, 4], label: "1D MIN " + fmtK(d.spot - d.implied_move, inst) });
+  }
+  return L;
+}
+
+function drawLevels(o) {
+  const { ctx, P, Y, rows, th, d, inst } = o;
+  const maxAbs = Math.max(1, ...rows.map(r => Math.abs(r.net)));
+  const half = (P.r - P.l) / 2, cx = P.l + half;
+  const X = (v) => cx + v / maxAbs * (half - 10);
+  xAxisMoney(ctx, P, X, maxAbs);
+  const top = new Set(d.key_strikes);
+  for (const r of rows) {
+    const y = Y(r.strike), x0 = X(0), x1 = X(r.net);
+    ctx.globalAlpha = top.has(r.strike) ? 1 : 0.5;
+    ctx.fillStyle = r.net >= 0 ? css("--pos") : css("--neg");
+    ctx.fillRect(Math.min(x0, x1), y - th / 2, Math.abs(x1 - x0), th);
+  }
+  ctx.globalAlpha = 1;
+  const gex = d.key_strikes.map((k, n) => ({ price: k, color: css("--gexline"), width: 1, dash: [1, 3], label: `GEX ${n + 1}  ${fmtK(k, inst)}`, side: "left",
+    fg: css("--text"), bg: css("--surface-2"), stroke: css("--gexline") }))
+    .filter(g => g.price !== d.call_wall && g.price !== d.put_wall);
+  levelLines(o, [...gex, ...standardLevels(o)]);
+}
+
+function drawDte(o) {
+  const { ctx, P, Y, rows, th, d, inst } = o;
+  const sums = rows.map(r => [r.by_dte.filter(v => v > 0).reduce((a, b) => a + b, 0), r.by_dte.filter(v => v < 0).reduce((a, b) => a + b, 0)]);
+  const maxAbs = Math.max(1, ...sums.map(s => Math.max(s[0], -s[1])));
+  const half = (P.r - P.l) / 2, cx = P.l + half;
+  const X = (v) => cx + v / maxAbs * (half - 10);
+  xAxisMoney(ctx, P, X, maxAbs);
+  const cols = [0, 1, 2, 3, 4].map(k => css("--d" + k));
+  for (const r of rows) {
+    const y = Y(r.strike);
+    let pos = 0, neg = 0;
+    r.by_dte.forEach((v, k) => {
+      if (!v) return;
+      ctx.fillStyle = cols[k];
+      if (v > 0) { ctx.fillRect(X(pos), y - th / 2, X(pos + v) - X(pos), th); pos += v; }
+      else { ctx.fillRect(X(neg + v), y - th / 2, X(neg) - X(neg + v), th); neg += v; }
+    });
+  }
+  levelLines(o, [
+    { price: d.call_wall, color: css("--putsup"), width: 1, dash: [5, 4], label: "CALL WALL " + fmtK(d.call_wall, inst) },
+    { price: d.put_wall, color: css("--callres"), width: 1, dash: [5, 4], label: "PUT WALL " + fmtK(d.put_wall, inst) },
+    { price: d.max_pain, color: css("--hvl"), width: 1, dash: [5, 4], label: "MAX PAIN " + fmtK(d.max_pain, inst) },
+    { price: d.spot, color: css("--spot"), width: 1, dash: [2, 3], label: "SPOT " + fmtP(d.spot, inst), side: "left", fg: css("--bg") },
+  ]);
+}
+
+function drawChain(o, candles) {
+  const { ctx, P, Y, rows, th, d, inst } = o;
+  const dockW = (P.r - P.l) * 0.32, dockL = P.r - dockW, priceR = dockL - 12;
+  // docked bars: call gamma and put gamma (size), growing left from the right edge
+  const maxG = Math.max(1, ...rows.map(r => Math.max(r.call, -r.put)));
+  const W = (v) => Math.abs(v) / maxG * (dockW - 6);
+  // dock scale ticks
+  ctx.fillStyle = css("--muted"); ctx.textAlign = "center";
+  const s = niceStep(maxG, 3);
+  for (let v = s; v <= maxG; v += s) {
+    const x = P.r - W(v);
+    ctx.strokeStyle = css("--grid"); ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, P.t); ctx.lineTo(Math.round(x) + 0.5, P.b); ctx.stroke();
+    ctx.fillText(fmtB(v), x, P.b + 18);
+  }
+  ctx.textAlign = "left";
+  for (const r of rows) {
+    const y = Y(r.strike), half = Math.max(1, th / 2);
+    ctx.fillStyle = css("--callbar"); ctx.globalAlpha = r.strike === d.call_wall ? 1 : 0.75;
+    ctx.fillRect(P.r - W(r.call), y - half, W(r.call), half);
+    ctx.fillStyle = css("--putbar"); ctx.globalAlpha = r.strike === d.put_wall ? 1 : 0.75;
+    ctx.fillRect(P.r - W(r.put), y, W(r.put), half);
+  }
+  ctx.globalAlpha = 1;
+  // price: candles or line, x by bar index so overnight gaps don't leave holes
+  if (candles.length) {
+    const { i0, i1 } = o.win;
+    const plotL = P.l + 4, plotR = priceR;
+    const bw = (plotR - plotL) / (i1 - i0 + 1);
+    const X = (i) => plotL + (i - i0 + 0.5) * bw;
+    ctx.save(); ctx.beginPath(); ctx.rect(P.l + 1, P.t + 1, priceR - P.l, P.b - P.t - 1); ctx.clip();
+    const first = Math.max(0, Math.floor(i0) - 1), last = Math.min(candles.length - 1, Math.ceil(i1) + 1);
+    if (state.ctype === "line") {
+      ctx.strokeStyle = css("--price"); ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let i = first; i <= last; i++) i === first ? ctx.moveTo(X(i), Y(candles[i].close)) : ctx.lineTo(X(i), Y(candles[i].close));
+      ctx.stroke();
+    } else {
+      const body = Math.max(1, Math.min(18, bw * 0.7));
+      for (let i = first; i <= last; i++) {
+        const c = candles[i], up = c.close >= c.open, x = Math.round(X(i));
+        const line = css(up ? "--cup-line" : "--cdown-line"), fill = css(up ? "--cup" : "--cdown");
+        ctx.strokeStyle = line; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x + 0.5, Y(c.high)); ctx.lineTo(x + 0.5, Y(c.low)); ctx.stroke();
+        const yt = Y(Math.max(c.open, c.close)), yb = Y(Math.min(c.open, c.close));
+        ctx.fillStyle = fill; ctx.fillRect(x - body / 2 + 0.5, yt, body, Math.max(1, yb - yt));
+        if (body > 3) ctx.strokeRect(x - body / 2 + 0.5, yt, body, Math.max(1, yb - yt));
+      }
+    }
+    ctx.restore();
+    // time labels at evenly spaced bars
+    ctx.fillStyle = css("--muted"); ctx.textAlign = "center";
+    const every = Math.max(1, Math.ceil(90 / bw));
+    const multiDay = candles[last].time - candles[first].time > 20 * 3600;
+    for (let i = Math.ceil(i0 / every) * every; i <= i1; i += every) {
+      if (i < 0 || i >= candles.length) continue;
+      const dt = new Date(candles[i].time * 1000);
+      const lbl = multiDay && state.tf >= 30 ? dt.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " " + dt.toLocaleTimeString("en-US", { hour: "numeric" })
+        : dt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      ctx.fillText(lbl, X(i), P.b + 18);
+    }
+    ctx.textAlign = "left";
+    o.hitExtra = { candles, X, priceR, bw, i0, i1 };
+  } else {
+    ctx.fillStyle = css("--muted");
+    ctx.fillText(state.candleErr ? "Price bars unavailable" : "Loading price bars…", P.l + 12, P.t + 20);
+  }
+  levelLines(o, [
+    { price: d.call_wall, color: css("--callres"), width: 1, dash: [2, 3], label: "CALL " + fmtK(d.call_wall, inst) },
+    { price: d.flip, color: css("--hvl"), width: 1, dash: [2, 3], label: "HVL " + fmtK(d.flip, inst) },
+    { price: d.put_wall, color: css("--putsup"), width: 1, dash: [2, 3], label: "PUT " + fmtK(d.put_wall, inst) },
+    { price: d.spot, color: css("--spot"), width: 1, dash: [1, 3], label: fmtP(d.spot, inst), side: "left", fg: css("--bg") },
+  ]);
+}
+
+// ---------- time-window navigation for the history chart ----------
+function timeZoom(f, anchorT) {
+  const pr = state.sess; if (!pr) return;
+  const tw = state.tw || { t0: pr.open, t1: pr.close }, c = anchorT ?? (tw.t0 + tw.t1) / 2;
+  timeSetWin(c - (c - tw.t0) * f, c + (tw.t1 - c) * f);
+}
+function timeSetWin(t0, t1) {
+  const pr = state.sess; if (!pr) return;
+  const full = pr.close - pr.open, span = Math.max(15 * 60, Math.min(full, t1 - t0));
+  let a = Math.max(pr.open, Math.min(t0, pr.close - span));
+  state.tw = span >= full ? null : { t0: a, t1: a + span };
+}
+
+// ---------- levels over time ----------
+function drawHistory(ctx, w, h) {
+  const hs = state.hist;
+  if (!hs || hs.empty) { ctx.fillStyle = css("--muted"); ctx.fillText(state.histErr ? "Levels history unavailable." : hs?.empty ? "No open interest in this window." : "Loading…", 16, 24); return; }
+  const inst = hs.instrument, pts = hs.points, price = hs.price, key = state.hmetric;
+  const tw = state.tw || { t0: hs.open, t1: hs.close };
+  const P = { l: 70, r: w - 70, t: 14, b: h - 26 };
+  if (P.r - P.l < 120) return;
+  const split = P.t + (P.b - P.t) * 0.72, A = { t: P.t, b: split - 8 }, B = { t: split + 8, b: P.b };
+  const X = (t) => P.l + (t - tw.t0) / (tw.t1 - tw.t0) * (P.r - P.l);
+  const inWin = (t) => t >= tw.t0 - 600 && t <= tw.t1 + 600;
+  const vis = pts.filter(p => inWin(p.t)), pvis = price.filter(p => inWin(p[0]));
+  const ref = pvis.length ? pvis[pvis.length - 1][1] : (pts.length ? pts[pts.length - 1].px : state.data?.spot);
+  const near = (v) => v != null && Math.abs(v / ref - 1) < 0.025;
+  const ys = [...pvis.map(p => p[1]), ...vis.flatMap(p => [p.flip, p.call_wall, p.put_wall].filter(near))];
+  let lo = ys.length ? Math.min(...ys) : ref * 0.99, hi = ys.length ? Math.max(...ys) : ref * 1.01;
+  const pad = Math.max((hi - lo) * 0.08, ref * 0.0008); lo -= pad; hi += pad;
+  const Y = (v) => A.t + (hi - v) / (hi - lo) * (A.b - A.t);
+  const mv = Math.max(1, ...vis.map(p => Math.abs(p[key] ?? 0))) * 1.1;
+  const bmid = (B.t + B.b) / 2, Yv = (v) => bmid - v / mv * (B.b - B.t) / 2;
+
+  ctx.save(); ctx.font = "11px " + css("--mono");
+  const ps = niceStep(hi - lo, 6);
+  for (let v = Math.ceil(lo / ps) * ps; v <= hi; v += ps) {
+    hline(ctx, P.l, P.r, Y(v), css("--grid"), 1);
+    ctx.textAlign = "right"; ctx.fillStyle = css("--text-2"); ctx.fillText(fmtK(v, inst), P.l - 8, Y(v) + 4);
+  }
+  ctx.textAlign = "left"; ctx.fillStyle = css("--muted");
+  const vs = niceStep(mv * 2, 3);
+  for (let v = -Math.floor(mv / vs) * vs; v <= mv; v += vs) {
+    if (Math.abs(Yv(v) - bmid) > (B.b - B.t) / 2 - 4 && v !== 0) continue;
+    ctx.fillText(v === 0 ? "0" : fmtB(v), P.r + 8, Yv(v) + 4);
+  }
+  ctx.textAlign = "right"; ctx.fillText(HMETRIC[key], P.l - 8, bmid + 4);
+  ctx.strokeStyle = css("--border"); ctx.lineWidth = 1;
+  ctx.strokeRect(P.l + 0.5, A.t + 0.5, P.r - P.l, A.b - A.t); ctx.strokeRect(P.l + 0.5, B.t + 0.5, P.r - P.l, B.b - B.t);
+  hline(ctx, P.l, P.r, bmid, css("--muted"), 1);
+  const span = tw.t1 - tw.t0;
+  const step = [5, 10, 15, 30, 60, 120, 180].map(x => x * 60).find(x => (P.r - P.l) / (span / x) >= 95) || 10800;
+  ctx.textAlign = "center"; ctx.fillStyle = css("--muted");
+  for (let t = Math.ceil(tw.t0 / step) * step; t <= tw.t1; t += step) {
+    const x = Math.round(X(t)) + 0.5;
+    ctx.strokeStyle = css("--grid"); ctx.beginPath(); ctx.moveTo(x, A.t); ctx.lineTo(x, A.b); ctx.moveTo(x, B.t); ctx.lineTo(x, B.b); ctx.stroke();
+    ctx.fillText(NYT(t), x, P.b + 18);
+  }
+
+  ctx.beginPath(); ctx.rect(P.l + 1, P.t, P.r - P.l - 1, P.b - P.t); ctx.clip();
+  if (hs.live && pts.length && pts[0].t > hs.open + 300) {
+    const x1 = Math.min(X(pts[0].t), P.r);
+    if (x1 > P.l) {
+      ctx.fillStyle = css("--surface-2"); ctx.fillRect(P.l, A.t, x1 - P.l, A.b - A.t); ctx.fillRect(P.l, B.t, x1 - P.l, B.b - B.t);
+      if (x1 - P.l > 150) { ctx.textAlign = "center"; ctx.fillStyle = css("--muted"); ctx.fillText("before tracking started", (P.l + x1) / 2, B.t - 14); }
+    }
+  }
+  if (vis.length > 1) {
+    const area = () => { ctx.beginPath(); ctx.moveTo(X(vis[0].t), bmid); vis.forEach(p => ctx.lineTo(X(p.t), Yv(p[key] ?? 0))); ctx.lineTo(X(vis[vis.length - 1].t), bmid); ctx.closePath(); };
+    for (const [col, y0, y1] of [["--pos", B.t, bmid], ["--neg", bmid, B.b]]) {
+      ctx.save(); ctx.beginPath(); ctx.rect(P.l, y0, P.r - P.l, y1 - y0); ctx.clip();
+      area(); ctx.globalAlpha = 0.8; ctx.fillStyle = css(col); ctx.fill(); ctx.restore();
+    }
+  }
+  // levels as step lines (they jump from strike to strike)
+  const step2 = (k, col, width, dash) => {
+    ctx.strokeStyle = css(col); ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.beginPath();
+    let prev = null;
+    for (const p of vis) {
+      const v = p[k];
+      if (v == null) { prev = null; continue; }
+      if (prev == null) ctx.moveTo(X(p.t), Y(v)); else { ctx.lineTo(X(p.t), Y(prev)); ctx.lineTo(X(p.t), Y(v)); }
+      prev = v;
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  step2("call_wall", "--callres", 2); step2("put_wall", "--putsup", 2);
+  const fl = vis.filter(p => p.flip != null);   // HVL moves smoothly, so a plain line
+  if (fl.length > 1) {
+    ctx.strokeStyle = css("--hvl"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath();
+    fl.forEach((p, k) => k ? ctx.lineTo(X(p.t), Y(p.flip)) : ctx.moveTo(X(p.t), Y(p.flip))); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (pvis.length > 1) {
+    ctx.strokeStyle = css("--ppx"); ctx.lineWidth = 1.6; ctx.lineJoin = "round"; ctx.beginPath();
+    pvis.forEach((p, k) => k ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.stroke();
+  }
+  ctx.restore();
+  const last = vis[vis.length - 1], chips = [];
+  if (last) for (const [k, col, lbl] of [["call_wall", "--callres", "CALL "], ["flip", "--hvl", "HVL "], ["put_wall", "--putsup", "PUT "]])
+    if (last[k] != null && last[k] >= lo && last[k] <= hi) chips.push({ y: Y(last[k]), label: lbl + fmtK(last[k], inst), col: css(col) });
+  spread(chips, 18, A.t + 9, A.b - 9).forEach(c => textBox(ctx, w - 2, c.y, c.label, "#0b0b0b", c.col, "right"));
+  if (pvis.length) { const v = pvis[pvis.length - 1][1]; textBox(ctx, P.l + 4, Y(v), fmtP(v, inst), "#0b0b0b", css("--ppx")); }
+  if (!pts.length) {
+    ctx.textAlign = "center"; ctx.fillStyle = css("--text-2");
+    ctx.fillText(hs.live ? "Recording starts with the next options snapshot during market hours." : "No history for this session.", (P.l + P.r) / 2, (A.t + A.b) / 2);
+    ctx.textAlign = "left";
+  }
+  state.sess = { open: hs.open, close: hs.close };
+  state.hit = { timeView: true, tipFn: histTip, P, X, tw, pts, price, inst };
+}
+function histTip(hit, tip, rect, x, y) {
+  const { P, tw, pts, price, inst } = hit;
+  if (x < P.l || x > P.r || y < P.t || y > P.b) { tip.style.display = "none"; return; }
+  const t = tw.t0 + (x - P.l) / (P.r - P.l) * (tw.t1 - tw.t0);
+  const near = (list, f) => list.reduce((b, p) => !b || Math.abs(f(p) - t) < Math.abs(f(b) - t) ? p : b, null);
+  const p = near(pts, q => q.t), px = near(price, q => q[0]);
+  let html = `<b>${NYT(t)} ET</b>`;
+  if (px && Math.abs(px[0] - t) < 900) html += `<br>${inst} ${fmtP(px[1], inst)}`;
+  if (p && Math.abs(p.t - t) < 900) html += `<br>HVL ${fmtK(p.flip, inst)}<br>Call res. ${fmtK(p.call_wall, inst)} · Put sup. ${fmtK(p.put_wall, inst)}` +
+    `<br>Net GEX ${money(p.total)}<br>Charm ${money(p.charm)} · Vanna ${money(p.vanna)}<br>Delta ${money(p.dex)}`;
+  else html += "<br>Not recorded here";
+  tip.innerHTML = html; tip.style.display = "block";
+  const tw2 = tip.offsetWidth, thh = tip.offsetHeight;
+  tip.style.left = Math.max(4, Math.min(rect.width - tw2 - 4, x + 14 + tw2 > rect.width ? x - tw2 - 14 : x + 14)) + "px";
+  tip.style.top = Math.min(rect.height - thh - 4, Math.max(4, y - thh / 2)) + "px";
+}
+
+// ---------- zoom & pan ----------
+function candleWindow(candles) {
+  const n = candles.length;
+  if (!n) return { i0: 0, i1: 0 };
+  if (!state.vp.win) return { i0: 0, i1: n - 1 };
+  return state.vp.win;
+}
+function setWin(i0, i1) {
+  const n = (state.candles || []).length;
+  if (!n) return;
+  const span = Math.max(8, Math.min(n + 20, i1 - i0));
+  let a = i0, b = i0 + span;
+  if (b > n - 1 + span * 0.3) { b = n - 1 + span * 0.3; a = b - span; }
+  if (a < -span * 0.3) { a = -span * 0.3; b = a + span; }
+  state.vp.win = { i0: a, i1: b };
+}
+function zoomPrice(factor, anchor) {
+  const h = state.hit; if (!h) return;
+  const lo = h.lo, hi = h.hi, c = anchor ?? (lo + hi) / 2;
+  state.vp.price = { lo: c - (c - lo) * factor, hi: c + (hi - c) * factor };
+}
+function zoomTime(factor, anchorIdx) {
+  const n = (state.candles || []).length; if (!n) return;
+  const { i0, i1 } = candleWindow(state.candles), c = anchorIdx ?? (i0 + i1) / 2;
+  setWin(c - (c - i0) * factor, c + (i1 - c) * factor);
+  if (!state.vp.price) { /* auto range refits to the visible bars */ }
+}
+function zoomBy(f) {
+  if (TIMEVIEWS.has(state.view)) { timeZoom(f); return draw(); }
+  if (state.view === "chain" && (state.candles || []).length) zoomTime(f); else zoomPrice(f);
+  draw();
+}
+function resetZoom() { state.vp = { win: null, price: null }; state.tw = null; draw(); }
+
+const cv = $("cv");
+cv.addEventListener("wheel", (e) => {
+  const h = state.hit; if (!h) return;
+  e.preventDefault();
+  if (h.timeView) {
+    const x = e.clientX - cv.getBoundingClientRect().left;
+    timeZoom(Math.exp(Math.sign(e.deltaY) * Math.min(0.25, Math.abs(e.deltaY) / 400)), h.tw.t0 + (x - h.P.l) / (h.P.r - h.P.l) * (h.tw.t1 - h.tw.t0));
+    return draw();
+  }
+  const rect = cv.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const f = Math.exp(Math.sign(e.deltaY) * Math.min(0.25, Math.abs(e.deltaY) / 400));
+  const price = h.hi - (y - h.P.t) / (h.P.b - h.P.t) * (h.hi - h.lo);
+  const ex = h.extra;
+  if (h.view === "chain" && ex && x > h.P.l && x < ex.priceR && !e.shiftKey) zoomTime(f, ex.i0 + (x - ex.X(ex.i0)) / ex.bw);
+  else zoomPrice(f, price);
+  draw();
+}, { passive: false });
+let drag = null;
+cv.addEventListener("mousedown", (e) => {
+  if (!state.hit) return;
+  drag = { x: e.clientX, y: e.clientY, tw: state.hit.tw, win: { ...candleWindow(state.candles || []) }, lo: state.hit.lo, hi: state.hit.hi, moved: false };
+  cv.classList.add("grab");
+});
+window.addEventListener("mousemove", (e) => {
+  if (!drag || !state.hit) return;
+  const h = state.hit, dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+  if (!drag.moved) return;
+  $("tip").style.display = "none";
+  if (h.timeView) {
+    const dt = dx / (h.P.r - h.P.l) * (drag.tw.t1 - drag.tw.t0);
+    timeSetWin(drag.tw.t0 - dt, drag.tw.t1 - dt);
+    return draw();
+  }
+  const ex = h.extra;
+  if (h.view === "chain" && ex && (state.candles || []).length) { const di = dx / ex.bw; setWin(drag.win.i0 - di, drag.win.i1 - di); }
+  if (Math.abs(dy) > 12 || h.view !== "chain") {
+    const dp = dy / (h.P.b - h.P.t) * (drag.hi - drag.lo);
+    state.vp.price = { lo: drag.lo + dp, hi: drag.hi + dp };
+  }
+  draw();
+});
+window.addEventListener("mouseup", () => { drag = null; cv.classList.remove("grab"); });
+cv.addEventListener("dblclick", resetZoom);
+
+// ---------- hover ----------
+$("cv").addEventListener("mousemove", (e) => {
+  const hit = state.hit, tip = $("tip");
+  if (!hit) return;
+  const rect = e.target.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+  if (hit.timeView) return hit.tipFn(hit, tip, rect, x, y);
+  const { P, lo, hi, rows, step, inst, view, extra } = hit;
+  if (x < P.l || x > P.r || y < P.t || y > P.b) { tip.style.display = "none"; return; }
+  let html = null;
+  if (view === "chain" && extra && x < extra.priceR) {
+    const idx = Math.round(extra.i0 + (x - extra.X(extra.i0)) / extra.bw);
+    const best = extra.candles[Math.max(0, Math.min(extra.candles.length - 1, idx))];
+    if (best) html = `<b>${new Date(best.time * 1000).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })}</b><br>` +
+      `O ${fmtP(best.open, inst)} H ${fmtP(best.high, inst)}<br>L ${fmtP(best.low, inst)} C ${fmtP(best.close, inst)}`;
+  } else {
+    const price = hi - (y - P.t) / (P.b - P.t) * (hi - lo);
+    let r = null;
+    for (const q of rows) if (!r || Math.abs(q.strike - price) < Math.abs(r.strike - price)) r = q;
+    if (r && Math.abs(r.strike - price) <= step) {
+      const d = state.data, rank = d.key_strikes.indexOf(r.strike);
+      html = `<b>Strike ${fmtK(r.strike, inst)}</b>${rank >= 0 ? ` · GEX ${rank + 1}` : ""}<br>Net ${money(r.net)}<br>Calls ${money(r.call)} · Puts ${money(r.put)}`;
+      if (view === "greeks") html = `<b>Strike ${fmtK(r.strike, inst)}</b><br>Delta ${money(r.dex)}<br>Vanna ${money(r.vanna)}<br>Charm ${money(r.charm)}<br>Gamma ${money(r.net)}`;
+      if (view === "dte") html += "<br>" + d.dte_buckets.map((b, k) => `${b} ${money(r.by_dte[k])}`).join("<br>");
+    }
+  }
+  if (!html) { tip.style.display = "none"; return; }
+  tip.innerHTML = html; tip.style.display = "block";
+  const tw = tip.offsetWidth, thh = tip.offsetHeight;
+  tip.style.left = Math.max(4, Math.min(rect.width - tw - 4, x + 14 + tw > rect.width ? x - tw - 14 : x + 14)) + "px";
+  tip.style.top = Math.min(rect.height - thh - 4, Math.max(4, y - thh / 2)) + "px";
+});
+$("cv").addEventListener("mouseleave", () => $("tip").style.display = "none");
+
+function renderFoot() {
+  const d = state.data;
+  $("foot").textContent = (d && !d.empty ? `${d.contracts.toLocaleString()} contracts with open interest in the window. ` : "") +
+    "HVL = price where total dealer gamma flips sign. Call resistance / put support = strikes with the most call / put gamma. " +
+    "GEX 1–10 = strikes ranked by size of net gamma. 1D max/min = spot ± one-day implied move from at-the-money IV. " +
+    "Open interest updates once a day; dealers assumed long calls, short puts. Not investment advice.";
+}
+renderAll();
+loadAll();
+loadReplayDays();
+document.fonts?.ready.then(() => draw());
+</script>
+</body>
+</html>
