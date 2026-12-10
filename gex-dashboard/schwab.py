@@ -197,7 +197,7 @@ class SchwabFuturesPrice:
 class SchwabCandles:
     """Intraday bars. Schwab offers 1/5/10/15/30-minute bars, so 1h is built from 30-minute bars."""
 
-    DAYS = {5: 2, 15: 5, 30: 10, 60: 10}
+    DAYS = {1: 1, 5: 2, 15: 5, 30: 10, 60: 10}
 
     def get_candles(self, symbol, minutes=5):
         freq = 30 if minutes == 60 else minutes

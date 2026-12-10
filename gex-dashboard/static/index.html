@@ -20,7 +20,8 @@
   --hvl: #f2b635; --callres: #f0525f; --putsup: #1fb58f;
   --gexline: #4b5970; --move: #7f8898; --spot: #ffffff; --price: #e4e7ec;
   --callbar: #3b82f6; --putbar: #6c7585;
-  --cup: #1fb58f; --cup-line: #1fb58f; --cdown: #f0525f; --cdown-line: #f0525f;
+  --cup: #eef1f5; --cup-line: #eef1f5; --cdown: #7eb3ff; --cdown-line: #7eb3ff;
+  --lvpos: #e0a526; --lvneg: #9b6bff; --lvking: #ffffff;
   --d0: #f0525f; --d1: #f5873a; --d2: #f2c94c; --d3: #1fb58f; --d4: #9a7cf4;
   --ppx: #f2c94c; --pcall: #1fb58f; --pput: #f0525f; --pnet: #3b82f6;
   --sans: "Plex Sans", "Segoe UI", system-ui, sans-serif;
@@ -35,7 +36,8 @@
     --hvl: #b97c00; --callres: #d6343f; --putsup: #0b8f6c;
     --gexline: #8b96a8; --move: #7c8592; --spot: #12161c; --price: #12161c;
     --callbar: #1f62e0; --putbar: #9aa2ae;
-    --cup: #0b8f6c; --cup-line: #0b8f6c; --cdown: #d6343f; --cdown-line: #d6343f;
+    --cup: #1f2530; --cup-line: #1f2530; --cdown: #3b7be0; --cdown-line: #3b7be0;
+    --lvpos: #b7860b; --lvneg: #6d3fd6; --lvking: #000000;
     --d0: #d6343f; --d1: #e0661f; --d2: #c99a00; --d3: #0b8f6c; --d4: #6b4fd8;
     --ppx: #b97c00; --pcall: #0b8f6c; --pput: #d6343f; --pnet: #1f62e0;
   }
@@ -48,7 +50,8 @@
   --hvl: #b97c00; --callres: #d6343f; --putsup: #0b8f6c;
   --gexline: #8b96a8; --move: #7c8592; --spot: #12161c; --price: #12161c;
   --callbar: #1f62e0; --putbar: #9aa2ae;
-  --cup: #0b8f6c; --cup-line: #0b8f6c; --cdown: #d6343f; --cdown-line: #d6343f;
+  --cup: #1f2530; --cup-line: #1f2530; --cdown: #3b7be0; --cdown-line: #3b7be0;
+  --lvpos: #b7860b; --lvneg: #6d3fd6; --lvking: #000000;
   --d0: #d6343f; --d1: #e0661f; --d2: #c99a00; --d3: #0b8f6c; --d4: #6b4fd8;
   --ppx: #b97c00; --pcall: #0b8f6c; --pput: #d6343f; --pnet: #1f62e0;
 }
@@ -132,7 +135,7 @@ input { width: 96px; font-family: var(--mono); }
 #viewTitle b { color: var(--text); font-weight: 600; margin-right: 8px; letter-spacing: .06em; }
 .chartbox { position: relative; height: 640px; margin: 8px 6px 0 4px; }
 canvas { display: block; width: 100%; height: 100%; }
-.chainonly[hidden], .gexonly[hidden], .greekonly[hidden], .histonly[hidden] { display: none; }
+.chainonly[hidden], .gexonly[hidden], .greekonly[hidden], .histonly[hidden], #zoomseg[hidden] { display: none; }
 #cv { cursor: crosshair; } #cv.grab { cursor: grabbing; }
 #chartPanel:fullscreen { display: flex; flex-direction: column; background: var(--surface); }
 #chartPanel:fullscreen .chartbox { flex: 1; height: auto; min-height: 0; }
@@ -155,7 +158,11 @@ canvas { display: block; width: 100%; height: 100%; }
 .side .sym { font: 600 12px var(--sans); letter-spacing: .08em; display: flex; align-items: center; justify-content: space-between; }
 .side .grp { padding: 4px 14px 8px; border-bottom: 1px solid var(--border); }
 .side .grp:last-child { border-bottom: 0; }
-.side .gh { padding: 8px 0 4px; }
+.side .gh { padding: 8px 0 4px; cursor: pointer; user-select: none; display: flex; justify-content: space-between; align-items: center; }
+.side .gh::after { content: "▾"; color: var(--muted); font-size: 10px; transition: transform .15s; }
+.side .grp.shut .gh::after { transform: rotate(-90deg); }
+.side .grp.shut > :not(.gh) { display: none; }
+.side .read { color: var(--text-2); font: 12px/1.45 var(--sans); padding: 6px 0 2px; }
 .lv { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 27px; font: 12px var(--sans); }
 .lv + .lv { border-top: 1px solid var(--grid); }
 .lv > span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -247,22 +254,27 @@ footer p { margin: 0; max-width: 1100px; }
       <div class="panel-head">
         <div class="tabs" id="views" role="group" aria-label="View">
           <button data-view="levels">Levels</button>
-          <button data-view="chain">Price + GEX</button>
+          <button data-view="chain">Price</button>
           <button data-view="dte">GEX by DTE</button>
           <button data-view="greeks">Greeks</button>
-          <button data-view="history">Levels over time</button>
         </div>
         <div class="controls">
           <span class="chainonly seg" id="ctype" role="group" aria-label="Chart type">
             <button data-ct="candles">Candles</button><button data-ct="line">Line</button></span>
           <span class="chainonly seg" id="tfs" role="group" aria-label="Timeframe">
-            <button data-tf="5">5m</button><button data-tf="15">15m</button><button data-tf="30">30m</button><button data-tf="60">1h</button></span>
+            <button data-tf="1">1m</button><button data-tf="5">5m</button><button data-tf="15">15m</button><button data-tf="30">30m</button><button data-tf="60">1h</button></span>
+          <span class="chainonly seg" id="nlev" role="group" aria-label="GEX levels shown" title="How many GEX levels to draw">
+            <button data-n="5">Top 5</button><button data-n="8">Top 8</button><button data-n="12">Top 12</button></span>
+          <span class="chainonly seg" role="group" aria-label="Strike ladders"><button id="ladBtn" title="Show or hide the strike ladders beside the chart">Ladders</button></span>
+          <select class="chainonly" id="overlay" aria-label="Overlay another instrument's levels" title="Overlay another instrument's top GEX levels, converted to this price">
+            <option value="auto">+ paired levels</option><option value="none">No overlay</option>
+            <option value="SPY">+ SPY levels</option><option value="SPX">+ SPX levels</option><option value="QQQ">+ QQQ levels</option><option value="NDX">+ NDX levels</option></select>
           <span class="greekonly seg" id="gmetric" role="group" aria-label="Greek">
             <button data-g="dex">Delta</button><button data-g="vanna">Vanna</button><button data-g="charm">Charm</button><button data-g="net">Gamma</button></span>
           <span class="histonly seg" id="hmetric" role="group" aria-label="Lower panel">
             <button data-h="total">GEX</button><button data-h="charm">Charm</button><button data-h="vanna">Vanna</button><button data-h="dex">Delta</button></span>
           <select class="gexonly" id="zoom" aria-label="Price range" title="Price range shown"><option value="auto">Auto range</option><option value="0.015">±1.5%</option><option value="0.03">±3%</option><option value="0.05">±5%</option><option value="0.08">±8%</option></select>
-          <span class="seg" role="group" aria-label="Zoom">
+          <span class="seg" id="zoomseg" role="group" aria-label="Zoom">
             <button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button><button id="zreset" title="Reset zoom (double-click chart)">Reset</button></span>
           <button class="btn icon fsbtn" id="fs" title="Full screen (F)" aria-label="Full screen">
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path id="fsIcon" d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg>
@@ -312,7 +324,7 @@ footer p { margin: 0; max-width: 1100px; }
 const INSTRUMENTS = ["SPY", "QQQ", "SPX", "NDX", "ES", "NQ"];
 const VIEWS = {
   levels: "Net dealer gamma per strike · GEX 1–10 · HVL",
-  chain: "Price with dealer gamma per strike docked",
+  chain: "Price with GEX levels sized by gamma through the day",
   dte: "Gamma per strike · coloured by DTE",
   greeks: "Delta, vanna and charm exposure per strike",
   history: "HVL, walls and dealer greeks through the day",
@@ -334,9 +346,14 @@ const state = { inst: store.get("inst", "ES"), view: store.get("view", "levels")
   candles: null, timer: null, next: 0, fut: "", hit: null,
   tf: +store.get("tf", "5"), ctype: store.get("ctype", "candles"), vp: { win: null, price: null },
   tw: null, sess: null, replay: { active: false, playing: false, days: [], times: [], filtered: [], index: 0, timer: null },
-  greek: store.get("greek", "charm"), hist: null, histErr: null, hmetric: store.get("hmetric", "total") };
+  greek: store.get("greek", "charm"), hist: null, histErr: null, hmetric: store.get("hmetric", "total"),
+  nlev: +store.get("nlev", "8"), overlay: store.get("overlay", "auto"), ladders: store.get("ladders", "1") === "1", heat: null, nodes: null, compNodes: null, compData: null };
+// instrument whose levels are overlaid on the Price chart: "auto" = the paired index / ETF
+const COMP = { SPX: "SPY", SPY: "SPX", QQQ: "NDX", NDX: "QQQ", ES: null, NQ: null };
+const overlayInst = () => state.overlay === "none" ? null : state.overlay === state.inst ? null : state.overlay === "auto" ? COMP[state.inst] : state.overlay;
 if (!GREEK[state.greek]) state.greek = "charm";
 if (!HMETRIC[state.hmetric]) state.hmetric = "total";
+if (state.view === "history" || state.view === "heatmap") state.view = "chain";   // old tabs, now part of Price
 if (!VIEWS[state.view]) state.view = "levels";
 $("dte").value = store.get("dte", "45");
 $("zoom").value = store.get("zoom", "auto");
@@ -382,6 +399,9 @@ document.querySelectorAll("#tfs button").forEach(b => b.onclick = () => {
 document.querySelectorAll("#gmetric button").forEach(b => b.onclick = () => { state.greek = b.dataset.g; store.set("greek", state.greek); renderView(); });
 document.querySelectorAll("#hmetric button").forEach(b => b.onclick = () => { state.hmetric = b.dataset.h; store.set("hmetric", state.hmetric); renderView(); });
 document.querySelectorAll("#ctype button").forEach(b => b.onclick = () => { state.ctype = b.dataset.ct; store.set("ctype", state.ctype); renderView(); });
+document.querySelectorAll("#nlev button").forEach(b => b.onclick = () => { state.nlev = +b.dataset.n; store.set("nlev", state.nlev); renderView(); });
+$("ladBtn").onclick = () => { state.ladders = !state.ladders; store.set("ladders", state.ladders ? "1" : "0"); renderView(); if (state.ladders) loadHeat(); };
+$("overlay").onchange = () => { state.overlay = $("overlay").value; store.set("overlay", state.overlay); state.compData = null; state.compNodes = null; renderView(); loadNodes(); };
 $("zin").onclick = () => zoomBy(1 / 1.4);
 $("zout").onclick = () => zoomBy(1.4);
 $("zreset").onclick = resetZoom;
@@ -418,7 +438,7 @@ document.addEventListener("fullscreenchange", onFsChange);
 document.addEventListener("webkitfullscreenchange", onFsChange);
 document.addEventListener("keydown", (e) => {
   if (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|select|textarea/i.test(e.target.tagName)) toggleFullscreen();
-  if (fsEl() && ["1", "2", "3", "4", "5"].includes(e.key)) { state.view = ["levels", "chain", "dte", "greeks", "history"][+e.key - 1]; store.set("view", state.view); state.tw = null; renderView(); if (state.view === "history") loadHistory(); }
+  if (fsEl() && ["1", "2", "3", "4"].includes(e.key)) { state.view = ["levels", "chain", "dte", "greeks"][+e.key - 1] || state.view; store.set("view", state.view); state.tw = null; renderView(); }
 });
 
 // ---------- data ----------
@@ -504,7 +524,9 @@ async function loadAll() {
   else state.err = data.reason.message;
   renderAll();
   loadCandles();
+  loadNodes();
   if (state.view === "history") loadHistory();
+  if (state.view === "chain" && state.ladders) loadHeat();
   state.next = Date.now() + refresh * 1000;
   state.timer = setTimeout(loadAll, refresh * 1000);
 }
@@ -512,6 +534,18 @@ async function loadCandles() {
   try { state.candles = (await getJSON(`/api/candles?inst=${state.inst}&tf=${state.tf}`)).candles; state.candleErr = null; }
   catch (e) { state.candles = null; state.candleErr = e.message; }
   if (state.view === "chain") draw();
+}
+async function loadNodes() {
+  // per-strike GEX through the day for the Price chart, plus the overlaid instrument's levels
+  const dte = $("dte").value, inst = state.inst, cn = overlayInst();
+  try { state.nodes = await getJSON(`/api/nodes?inst=${inst}&dte=${dte}`); } catch { state.nodes = null; }
+  if (cn) {
+    try {
+      const [cd, cnodes] = await Promise.all([getJSON(`/api/gex?inst=${cn}&dte=${dte}`), getJSON(`/api/nodes?inst=${cn}&dte=${dte}`)]);
+      state.compData = cd; state.compNodes = cnodes;
+    } catch { state.compData = null; state.compNodes = null; }
+  }
+  if (state.view === "chain" && inst === state.inst) draw();
 }
 async function loadHistory() {
   try { state.hist = await getJSON(`/api/history?inst=${state.inst}&dte=${$("dte").value}`); state.histErr = null; }
@@ -636,7 +670,7 @@ function select(inst) {
   if (inst === state.inst) return;
   replayStop(); state.replay.active = false;
   state.inst = inst; store.set("inst", inst);
-  state.data = null; state.candles = null; state.hist = null; state.fut = ""; state.vp = { win: null, price: null }; state.tw = null;
+  state.data = null; state.candles = null; state.hist = null; state.nodes = null; state.compNodes = null; state.compData = null; state.fut = ""; state.vp = { win: null, price: null }; state.tw = null;
   renderAll(); loadAll(); loadReplayDays();
 }
 setInterval(() => {
@@ -665,6 +699,14 @@ function renderTabs() {
 function regime(d) {
   if (!d || d.empty || d.flip == null) return { pos: (d?.total ?? 0) >= 0, above: null };
   return { pos: d.spot >= d.flip, above: d.spot >= d.flip };
+}
+function dealerRead(d, rg) {
+  // plain-language read of the naive dealer model, like the mockup's positioning card
+  const i = d.instrument, near = (v) => v != null ? fmtK(v, i) : "–";
+  if (d.flip == null) return rg.pos ? "Dealers are net long gamma, which tends to dampen moves." : "Dealers are net short gamma, which tends to amplify moves.";
+  return rg.pos
+    ? `Price is above HVL ${near(d.flip)}. Dealers are long gamma, so they sell rallies and buy dips, which tends to pin price between ${near(d.put_wall)} and ${near(d.call_wall)}.`
+    : `Price is below HVL ${near(d.flip)}. Dealers are short gamma, so they sell into drops and buy into rips, which tends to speed moves up. ${near(d.put_wall)} is the first support.`;
 }
 function renderBanner() {
   const d = state.data, b = $("banner");
@@ -699,7 +741,15 @@ function renderSide() {
       <div class="px">${fmtP(d.spot, i)}</div>
       <div class="name">${d.legs.map(l => `${l.symbol} ${fmtP(l.spot, l.symbol)}`).join(" · ")}</div>
     </div>
-    <div class="grp"><div class="gh eyebrow">Key levels</div>
+    <div class="grp" data-g="dealer"><div class="gh eyebrow">Dealer positioning</div>
+      <div class="lv"><span class="l">Regime</span><span style="color:var(${rg.pos ? "--pos" : "--neg"})">${rg.pos ? "Long gamma" : "Short gamma"}</span></div>
+      <div class="lv"><span class="l">Net GEX</span><span style="color:var(${d.total >= 0 ? "--pos" : "--neg"})">${money(d.total)}</span></div>
+      <div class="lv"><span class="l">Net DEX</span><span>${money(d.total_dex)}</span></div>
+      <div class="lv"><span class="l">Vanna</span><span>${money(d.total_vanna)}</span></div>
+      <div class="lv"><span class="l">Charm</span><span>${money(d.total_charm)}</span></div>
+      <div class="read">${dealerRead(d, rg)}</div>
+    </div>
+    <div class="grp" data-g="levels"><div class="gh eyebrow">Key levels</div>
       ${lv("--callres", "Call resistance", d.call_wall)}
       ${d.implied_move ? lv("--move", "1D max", d.spot + d.implied_move, true) : ""}
       ${lv("--hvl", "HVL (zero gamma)", d.flip)}
@@ -707,14 +757,19 @@ function renderSide() {
       ${lv("--putsup", "Put support", d.put_wall)}
       ${lv("--hvl", "Max pain", d.max_pain, true)}
     </div>
-    <div class="grp"><div class="gh eyebrow">GEX 1–10</div>
+    <div class="grp" data-g="top"><div class="gh eyebrow">GEX 1–10</div>
     <div class="gexlist">${ranked}</div></div>
-    <div class="grp"><div class="gh eyebrow">Positioning</div>
+    <div class="grp" data-g="pos"><div class="gh eyebrow">Positioning</div>
       <div class="lv"><span class="l">Call / put GEX</span><span>${money(d.total_call)} / ${money(d.total_put)}</span></div>
       <div class="lv"><span class="l">P/C OI ratio</span><span>${d.pc_oi_ratio?.toFixed(2) ?? "–"}</span></div>
       ${futs ? `<label class="lv"><span class="l">Futures px override</span><input id="fut" type="number" step="0.25" placeholder="auto" value="${esc(state.fut)}"></label>` : ""}
     </div>
     ${d.note ? `<div class="note">${esc(d.note)}</div>` : ""}`;
+  side.querySelectorAll(".grp[data-g]").forEach(g => {
+    const k = "side." + g.dataset.g;
+    if (store.get(k, "1") === "0") g.classList.add("shut");
+    g.querySelector(".gh").onclick = () => { g.classList.toggle("shut"); store.set(k, g.classList.contains("shut") ? "0" : "1"); };
+  });
   if (futs) $("fut").onchange = (e) => { state.fut = e.target.value; loadAll(); };
 }
 function renderSheet() {
@@ -734,7 +789,8 @@ function renderSheet() {
 function renderView() {
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === state.view));
   document.querySelectorAll(".chainonly").forEach(el => el.hidden = state.view !== "chain");
-  document.querySelectorAll(".gexonly").forEach(el => el.hidden = TIMEVIEWS.has(state.view));
+  document.querySelectorAll(".gexonly").forEach(el => el.hidden = TIMEVIEWS.has(state.view) || state.view === "heatmap");
+  $("zoomseg").hidden = state.view === "heatmap";
   document.querySelectorAll(".greekonly").forEach(el => el.hidden = state.view !== "greeks");
   document.querySelectorAll(".histonly").forEach(el => el.hidden = state.view !== "history");
   document.querySelectorAll("#gmetric button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === state.greek));
@@ -743,13 +799,22 @@ function renderView() {
     : "Scroll to zoom · drag to pan · scroll over the price axis to zoom price · double-click to reset";
   document.querySelectorAll("#tfs button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.tf === state.tf));
   document.querySelectorAll("#ctype button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ct === state.ctype));
+  document.querySelectorAll("#nlev button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === state.nlev));
+  $("ladBtn").setAttribute("aria-pressed", state.ladders); $("ladBtn").textContent = state.ladders ? "Ladders ▸" : "◂ Ladders";
+  { const sel = $("overlay"), pair = COMP[state.inst];
+    sel.options[0].hidden = !pair; sel.options[0].textContent = "+ " + (pair || "paired") + " levels";
+    [...sel.options].forEach(op => { if (op.value === state.inst) op.hidden = true; else if (op.index > 1) op.hidden = false; });
+    sel.value = state.overlay === state.inst || (state.overlay === "auto" && !pair) ? "none" : state.overlay; }
   $("viewTitle").innerHTML = `<b>${state.inst}</b>${VIEWS[state.view]}`;
   const L = (col, label, kind = "") => `<span><i class="${kind}" style="${kind === "box" ? "background" : "border-top-color"}:var(${col})"></i>${label}</span>`;
   const d = state.data;
   if (state.view === "levels") $("legend").innerHTML = [L("--pos", "Positive GEX", "box"), L("--neg", "Negative GEX", "box"),
     L("--callres", "Call resistance"), L("--hvl", "HVL"), L("--putsup", "Put support"), L("--gexline", "GEX 1–10"), L("--move", "1D max/min", "dash")].join("");
-  else if (state.view === "chain") $("legend").innerHTML = [(state.ctype === "line" ? L("--price", `Price (${state.tf === 60 ? "1h" : state.tf + "m"})`) : L("--cup", "Up bar", "box") + L("--cdown", "Down bar", "box")), L("--callbar", "Call gamma", "box"),
-    L("--putbar", "Put gamma", "box"), L("--callres", "Call resistance", "dash"), L("--hvl", "HVL", "dash"), L("--putsup", "Put support", "dash")].join("") +
+  else if (state.view === "chain") $("legend").innerHTML = [(state.ctype === "line" ? L("--price", `Price (${state.tf === 60 ? "1h" : state.tf + "m"})`) : L("--cup", "Up bar", "box") + L("--cdown", "Down bar", "box")),
+    L("--lvpos", "Positive GEX level", "box"), L("--lvneg", "Negative GEX level", "box"), L("--lvking", "Largest level", "box"), L("--text-2", "HVL", "dash")].join("") +
+    `<span>Dot size = gamma at that strike at that time · % = vs the largest level · ▲ building, ▼ unwinding today</span>` +
+    (state.ladders ? `<span>Ladders: purple → yellow = negative → positive GEX · white = spot · ★ largest · chips = change today · click a row to open</span>` : "") +
+    (state.nodes && (state.nodes.points || []).length < 2 ? `<span>Level history builds while the server runs</span>` : "") +
     (state.candleErr ? `<span>Price bars unavailable: ${esc(state.candleErr)}</span>` : "");
   else if (state.view === "greeks") { const g = GREEK[state.greek];
     $("legend").innerHTML = [L("--pos", g.pos, "box"), L("--neg", g.neg, "box"), L("--callres", "Call resistance"), L("--hvl", "HVL"), L("--putsup", "Put support")].join("") + `<span>${g.tip}</span>`;
@@ -822,7 +887,8 @@ function draw() {
     const z = zsel === "auto" ? 0.03 : +zsel;
     lo = d.spot * (1 - z); hi = d.spot * (1 + z);
   }
-  const P = { l: 70, r: w - 10, t: 12, b: h - 26 };
+  const ladW = state.view === "chain" && state.ladders ? Math.round(Math.min(3 * 170, Math.max(330, w * 0.36))) : 0;
+  const P = { l: 70, r: w - 10 - (ladW ? ladW + 10 : 0), t: 12, b: h - 26 };
   const Y = (p) => P.t + (hi - p) / (hi - lo) * (P.b - P.t);
   const rows = d.strikes.filter(r => r.strike >= lo && r.strike <= hi);
   const gaps = rows.slice(1).map((r, k) => r.strike - rows[k].strike).sort((a, b) => a - b);
@@ -842,7 +908,10 @@ function draw() {
   const ctxObj = { ctx, w, h, P, Y, rows, th, inst, d, lo, hi, win };
   if (state.view === "levels") drawLevels(ctxObj);
   else if (state.view === "greeks") drawGreeks(ctxObj);
-  else if (state.view === "chain") drawChain(ctxObj, candles);
+  else if (state.view === "chain") {
+    drawChain(ctxObj, candles);
+    state.ladderCells = ladW ? drawLadders(ctx, w - 10 - ladW, P.t, ladW, h - P.t - 4) : [];
+  }
   else drawDte(ctxObj);
   state.hit = { P, Y, lo, hi, rows, step, inst, view: state.view, extra: ctxObj.hitExtra };
 }
@@ -934,50 +1003,96 @@ function drawDte(o) {
 }
 
 function drawChain(o, candles) {
-  const { ctx, P, Y, rows, th, d, inst } = o;
-  const dockW = (P.r - P.l) * 0.32, dockL = P.r - dockW, priceR = dockL - 12;
-  // docked bars: call gamma and put gamma (size), growing left from the right edge
-  const maxG = Math.max(1, ...rows.map(r => Math.max(r.call, -r.put)));
-  const W = (v) => Math.abs(v) / maxG * (dockW - 6);
-  // dock scale ticks
-  ctx.fillStyle = css("--muted"); ctx.textAlign = "center";
-  const s = niceStep(maxG, 3);
-  for (let v = s; v <= maxG; v += s) {
-    const x = P.r - W(v);
-    ctx.strokeStyle = css("--grid"); ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, P.t); ctx.lineTo(Math.round(x) + 0.5, P.b); ctx.stroke();
-    ctx.fillText(fmtB(v), x, P.b + 18);
+  const { ctx, P, Y, d, inst, lo, hi } = o;
+  let priceR = P.r - 6;
+  // ----- GEX levels: one dot per bar, sized by the gamma at that strike at that time -----
+  const own0 = d.strikes.filter(r => r.strike > lo && r.strike < hi).sort((a, b) => Math.abs(b.net) - Math.abs(a.net)).slice(0, state.nlev);
+  const own = own0.filter(r => Math.abs(r.net) >= 0.02 * Math.abs(own0[0]?.net || 0));   // skip levels too small to see
+  const levels = own.map(r => ({ name: inst, strike: r.strike, at: r.strike, net: r.net, hist: state.nodes }));
+  const cn = overlayInst(), cd = state.compData;
+  if (cn && cd && !cd.empty && cd.instrument === cn && cd.spot) {
+    const ratio = d.spot / cd.spot;
+    cd.strikes.map(r => ({ name: cn, strike: r.strike, at: r.strike * ratio, net: r.net, hist: state.compNodes }))
+      .filter(l => l.at > lo && l.at < hi).sort((a, b) => Math.abs(b.net) - Math.abs(a.net)).slice(0, 3).forEach(l => levels.push(l));
   }
-  ctx.textAlign = "left";
-  for (const r of rows) {
-    const y = Y(r.strike), half = Math.max(1, th / 2);
-    ctx.fillStyle = css("--callbar"); ctx.globalAlpha = r.strike === d.call_wall ? 1 : 0.75;
-    ctx.fillRect(P.r - W(r.call), y - half, W(r.call), half);
-    ctx.fillStyle = css("--putbar"); ctx.globalAlpha = r.strike === d.put_wall ? 1 : 0.75;
-    ctx.fillRect(P.r - W(r.put), y, W(r.put), half);
+  const series = (hist, strike) => {
+    const pts = hist?.points || [];
+    return { t: pts.map(p => p.t), v: pts.map(p => { const n = p.n.find(x => x[0] === strike); return n ? n[1] : 0; }) };
+  };
+  const at = (s, t, fallback) => {   // value at or before time t, binary search
+    let a = 0, b = s.t.length - 1, k = -1;
+    while (a <= b) { const m = (a + b) >> 1; if (s.t[m] <= t) { k = m; a = m + 1; } else b = m - 1; }
+    return k < 0 ? null : s.v[k];
+  };
+  const king = levels[0];
+  const ownMax = Math.max(1, ...levels.filter(l => l.name === inst).map(l => Math.abs(l.net)));
+  const compMax = Math.max(1, ...levels.filter(l => l.name !== inst).map(l => Math.abs(l.net)));
+  const pos = css("--lvpos"), neg = css("--lvneg"), kingC = css("--lvking");
+  const labels = [];
+  const labelOf = (l, s, mx) => {
+    const first0 = s.v.find(v => v) || l.net;
+    const trend = Math.abs(l.net) > Math.abs(first0) * 1.1 ? " ▲" : Math.abs(l.net) < Math.abs(first0) * 0.9 ? " ▼" : "";
+    return `${l.name} ${fmtK(l.strike, l.name)} · ` + (l === king ? money(l.net) : Math.round(100 * Math.abs(l.net) / mx) + "%") + trend;
+  };
+  // reserve a column on the right for the level labels so they never sit on the candles
+  ctx.font = "600 11px " + css("--mono");
+  const labelW = Math.max(0, ...levels.map(l => ctx.measureText(labelOf(l, series(l.hist, l.strike), l.name === inst ? ownMax : compMax)).width));
+  if (levels.length) priceR = Math.max(P.l + 120, P.r - labelW - 16);
+  ctx.font = "11px " + css("--mono");
+  const hasCandles = candles.length > 0;
+  let X = null, bw = 0, first = 0, last = -1;
+  if (hasCandles) {
+    const { i0, i1 } = o.win, plotL = P.l + 4;
+    bw = (priceR - plotL) / (i1 - i0 + 1);
+    X = (i) => plotL + (i - i0 + 0.5) * bw;
+    first = Math.max(0, Math.floor(i0) - 1); last = Math.min(candles.length - 1, Math.ceil(i1) + 1);
   }
-  ctx.globalAlpha = 1;
-  // price: candles or line, x by bar index so overnight gaps don't leave holes
-  if (candles.length) {
-    const { i0, i1 } = o.win;
-    const plotL = P.l + 4, plotR = priceR;
-    const bw = (plotR - plotL) / (i1 - i0 + 1);
-    const X = (i) => plotL + (i - i0 + 0.5) * bw;
+  ctx.save(); ctx.beginPath(); ctx.rect(P.l + 1, P.t + 1, priceR - P.l, P.b - P.t - 1); ctx.clip();
+  for (const l of levels) {
+    const y = Y(l.at), s = series(l.hist, l.strike), mx = l.name === inst ? ownMax : compMax;
+    const col = l === king ? kingC : l.net >= 0 ? pos : neg, base = l.net >= 0 ? pos : neg;
+    hline(ctx, P.l, priceR, y, base, 0.6, [1, 4]);
+    ctx.globalAlpha = 1;
+    const enough = s.t.length >= 2;
+    if (hasCandles) {
+      const every = Math.max(1, Math.ceil(6 / bw)), gap = bw * every;   // keep dots at least 6px apart
+      const r = Math.max(0.8, Math.min(3.6, gap * 0.36));
+      for (let i = first; i <= last; i++) {
+        if (i !== candles.length - 1 && (i % every)) continue;
+        const c = candles[i], tEnd = c.time + state.tf * 60;
+        let v = enough ? at(s, tEnd) : l.net;
+        if (i === candles.length - 1) v = l.net;            // latest bar always shows the live value
+        if (v == null || !v) continue;
+        const k = Math.min(1, Math.abs(v) / mx);
+        const hot = l === king && k > 0.55;
+        ctx.globalAlpha = 0.25 + 0.75 * k;
+        ctx.fillStyle = hot ? kingC : (v >= 0 ? pos : neg);
+        if (hot) { ctx.shadowColor = kingC; ctx.shadowBlur = 6; }
+        ctx.beginPath(); ctx.arc(X(i), y, 0.6 + r * k, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.globalAlpha = 1;
+    }
+    labels.push({ y, txt: labelOf(l, s, mx), color: col });
+  }
+  ctx.restore();
+  o.hitExtraLevels = levels.map(l => ({ ...l, series: series(l.hist, l.strike) }));
+
+  // ----- price: candles or line, x by bar index so overnight gaps don't leave holes -----
+  if (hasCandles) {
     ctx.save(); ctx.beginPath(); ctx.rect(P.l + 1, P.t + 1, priceR - P.l, P.b - P.t - 1); ctx.clip();
-    const first = Math.max(0, Math.floor(i0) - 1), last = Math.min(candles.length - 1, Math.ceil(i1) + 1);
     if (state.ctype === "line") {
       ctx.strokeStyle = css("--price"); ctx.lineWidth = 1.5; ctx.beginPath();
       for (let i = first; i <= last; i++) i === first ? ctx.moveTo(X(i), Y(candles[i].close)) : ctx.lineTo(X(i), Y(candles[i].close));
       ctx.stroke();
     } else {
-      const body = Math.max(1, Math.min(18, bw * 0.7));
+      const body = Math.max(1, Math.min(12, bw * 0.5));
       for (let i = first; i <= last; i++) {
         const c = candles[i], up = c.close >= c.open, x = Math.round(X(i));
-        const line = css(up ? "--cup-line" : "--cdown-line"), fill = css(up ? "--cup" : "--cdown");
-        ctx.strokeStyle = line; ctx.lineWidth = 1;
+        ctx.strokeStyle = css(up ? "--cup-line" : "--cdown-line"); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x + 0.5, Y(c.high)); ctx.lineTo(x + 0.5, Y(c.low)); ctx.stroke();
         const yt = Y(Math.max(c.open, c.close)), yb = Y(Math.min(c.open, c.close));
-        ctx.fillStyle = fill; ctx.fillRect(x - body / 2 + 0.5, yt, body, Math.max(1, yb - yt));
-        if (body > 3) ctx.strokeRect(x - body / 2 + 0.5, yt, body, Math.max(1, yb - yt));
+        ctx.fillStyle = css(up ? "--cup" : "--cdown"); ctx.fillRect(x - body / 2 + 0.5, yt, body, Math.max(1, yb - yt));
       }
     }
     ctx.restore();
@@ -985,7 +1100,7 @@ function drawChain(o, candles) {
     ctx.fillStyle = css("--muted"); ctx.textAlign = "center";
     const every = Math.max(1, Math.ceil(90 / bw));
     const multiDay = candles[last].time - candles[first].time > 20 * 3600;
-    for (let i = Math.ceil(i0 / every) * every; i <= i1; i += every) {
+    for (let i = Math.ceil(o.win.i0 / every) * every; i <= o.win.i1; i += every) {
       if (i < 0 || i >= candles.length) continue;
       const dt = new Date(candles[i].time * 1000);
       const lbl = multiDay && state.tf >= 30 ? dt.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " " + dt.toLocaleTimeString("en-US", { hour: "numeric" })
@@ -993,17 +1108,90 @@ function drawChain(o, candles) {
       ctx.fillText(lbl, X(i), P.b + 18);
     }
     ctx.textAlign = "left";
-    o.hitExtra = { candles, X, priceR, bw, i0, i1 };
+    o.hitExtra = { candles, X, priceR, bw, i0: o.win.i0, i1: o.win.i1, levels: o.hitExtraLevels };
   } else {
     ctx.fillStyle = css("--muted");
     ctx.fillText(state.candleErr ? "Price bars unavailable" : "Loading price bars…", P.l + 12, P.t + 20);
   }
+  // ----- level labels on the right, no boxes -----
+  ctx.font = "600 11px " + css("--mono"); ctx.textAlign = "left";
+  spread(labels, 14, P.t + 8, P.b - 6).forEach(l => { ctx.fillStyle = l.color; ctx.fillText(l.txt, priceR + 10, l.y + 4); });
+  ctx.textAlign = "left"; ctx.font = "11px " + css("--mono");
   levelLines(o, [
-    { price: d.call_wall, color: css("--callres"), width: 1, dash: [2, 3], label: "CALL " + fmtK(d.call_wall, inst) },
-    { price: d.flip, color: css("--hvl"), width: 1, dash: [2, 3], label: "HVL " + fmtK(d.flip, inst) },
-    { price: d.put_wall, color: css("--putsup"), width: 1, dash: [2, 3], label: "PUT " + fmtK(d.put_wall, inst) },
+    { price: d.flip, color: css("--text-2"), width: 1, dash: [8, 6], label: "HVL " + fmtK(d.flip, inst), side: "left", fg: css("--bg"), bg: css("--text-2") },
     { price: d.spot, color: css("--spot"), width: 1, dash: [1, 3], label: fmtP(d.spot, inst), side: "left", fg: css("--bg") },
   ]);
+}
+
+// ---------- strike ladders (docked beside the Price chart) ----------
+const HEAT_INST = ["SPX", "SPY", "QQQ", "NDX"];
+const VIRIDIS = [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]];
+function viridis(t) {
+  const x = Math.max(0, Math.min(1, t)) * 4, i = Math.min(3, Math.floor(x)), f = x - i, a = VIRIDIS[i], b = VIRIDIS[i + 1];
+  return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(",")})`;
+}
+async function loadHeat() {
+  const dte = $("dte").value;
+  const res = await Promise.allSettled(HEAT_INST.map(i => Promise.all([getJSON(`/api/gex?inst=${i}&dte=${dte}`), getJSON(`/api/nodes?inst=${i}&dte=${dte}`).catch(() => null)])));
+  state.heat = {};
+  res.forEach((r, k) => { if (r.status === "fulfilled") state.heat[HEAT_INST[k]] = { d: r.value[0], nodes: r.value[1] }; });
+  if (state.view === "chain") draw();
+}
+function drawLadders(ctx, X0, Y0, W, H) {
+  // strike ladders docked beside the Price chart: net GEX per strike, one column per instrument
+  const heat = state.heat, cells = [];
+  ctx.fillStyle = css("--bg"); ctx.fillRect(X0 - 5, Y0 - 12, W + 15, H + 16);
+  if (!heat) { ctx.fillStyle = css("--muted"); ctx.fillText("Loading ladders…", X0 + 8, Y0 + 16); return cells; }
+  const base = { ES: "SPX", NQ: "NDX" }[state.inst] || state.inst, ov = overlayInst();
+  const order = [base, ov, COMP[base], ...HEAT_INST].filter((v, k, a) => v && HEAT_INST.includes(v) && a.indexOf(v) === k);
+  const n = Math.max(1, Math.min(3, Math.floor((W + 6) / 160))), gap = 6, colW = (W - gap * (n - 1)) / n;
+  const headH = 44, footH = 22, rowH = 18, nRows = Math.max(5, Math.floor((H - headH - footH) / rowH));
+  order.slice(0, n).forEach((inst, c) => {
+    const x0 = X0 + c * (colW + gap), e = heat[inst];
+    ctx.fillStyle = css("--surface"); ctx.fillRect(x0, Y0, colW, H);
+    ctx.strokeStyle = inst === base ? css("--accent") : css("--border"); ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, Y0 + 0.5, colW - 1, H - 1);
+    if (!e || !e.d || e.d.empty) { ctx.fillStyle = css("--muted"); ctx.font = "11px " + css("--mono"); ctx.fillText(inst + ": no data", x0 + 8, Y0 + 18); return; }
+    const d = e.d, strikes = d.strikes.slice().sort((a, b) => b.strike - a.strike);
+    let si = 0; strikes.forEach((r, k) => { if (Math.abs(r.strike - d.spot) < Math.abs(strikes[si].strike - d.spot)) si = k; });
+    const start = Math.max(0, Math.min(strikes.length - nRows, si - Math.floor(nRows / 2)));
+    const rows = strikes.slice(start, start + nRows);
+    const king = d.strikes.reduce((p, q) => Math.abs(q.net) > Math.abs(p.net) ? q : p);
+    const mx = Math.max(1, ...rows.map(r => Math.abs(r.net)));
+    const pts = e.nodes?.points || [], firstAt = {};
+    for (const p of pts) for (const [k, v] of p.n) if (!(k in firstAt) && v) firstAt[k] = v;
+    ctx.font = "600 12px " + css("--sans"); ctx.fillStyle = css("--text"); ctx.textAlign = "left"; ctx.fillText(inst, x0 + 8, Y0 + 17);
+    ctx.font = "600 12px " + css("--mono"); ctx.textAlign = "right"; ctx.fillText(fmtP(d.spot, inst), x0 + colW - 8, Y0 + 17);
+    ctx.font = "10.5px " + css("--mono"); ctx.textAlign = "left"; ctx.fillStyle = css("--lvpos"); ctx.fillText("★ " + fmtK(king.strike, inst), x0 + 8, Y0 + 35);
+    ctx.textAlign = "right"; ctx.fillStyle = css("--text-2"); ctx.fillText(money(king.net), x0 + colW - 8, Y0 + 35);
+    const y0 = Y0 + headH, kw = 50, chips = colW >= 175;
+    rows.forEach((r, k) => {
+      const y = y0 + k * rowH, t = 0.5 + 0.5 * r.net / mx, isSpot = start + k === si, isKing = r.strike === king.strike;
+      ctx.fillStyle = viridis(t); ctx.fillRect(x0 + 1 + kw, y, colW - 2 - kw, rowH - 1);
+      ctx.fillStyle = isSpot ? css("--spot") : css("--bg"); ctx.fillRect(x0 + 1, y, kw, rowH - 1);
+      ctx.font = (isSpot ? "700 " : "500 ") + "10.5px " + css("--mono"); ctx.textAlign = "left";
+      ctx.fillStyle = isSpot ? css("--bg") : css("--text-2"); ctx.fillText(fmtK(r.strike, inst), x0 + 6, y + 13);
+      const f0 = firstAt[r.strike];
+      if (chips && f0 && pts.length >= 2 && Math.abs(r.net) >= mx * 0.01) {
+        const ch = (r.net - f0) / Math.abs(f0) * 100;
+        if (Math.abs(ch) >= 1) {
+          const txt = (ch >= 0 ? "+" : "") + (Math.abs(ch) >= 100 ? Math.round(ch) : ch.toFixed(1)) + "%";
+          ctx.font = "600 9.5px " + css("--mono"); const tw = ctx.measureText(txt).width + 6;
+          ctx.fillStyle = "rgba(6,8,11,.8)"; ctx.fillRect(x0 + kw + 4, y + 3, tw, rowH - 7);
+          ctx.fillStyle = ch >= 0 ? "#5fd3b0" : "#ff8a93"; ctx.fillText(txt, x0 + kw + 7, y + 12);
+        }
+      }
+      ctx.font = (isKing ? "700 " : "500 ") + "10.5px " + css("--mono"); ctx.textAlign = "right";
+      ctx.fillStyle = t > 0.45 ? "#0b0f14" : "#f2f4f7";
+      ctx.fillText(money(r.net) + (isKing ? " ★" : ""), x0 + colW - 6, y + 13);
+      if (isSpot) { ctx.strokeStyle = css("--spot"); ctx.strokeRect(x0 + 1.5, y + 0.5, colW - 3, rowH - 2); }
+      cells.push({ x: x0, y, w: colW, h: rowH, inst, r, first: f0 });
+    });
+    const fy = y0 + rows.length * rowH + 6;
+    const gx0 = x0 + 10, gx1 = x0 + colW - 10, g = ctx.createLinearGradient(gx0, 0, gx1, 0);
+    VIRIDIS.forEach((v, k) => g.addColorStop(k / 4, `rgb(${v.join(",")})`)); ctx.fillStyle = g; ctx.fillRect(gx0, fy + 4, gx1 - gx0, 4);
+  });
+  ctx.textAlign = "left"; ctx.font = "11px " + css("--mono");
+  return cells;
 }
 
 // ---------- time-window navigation for the history chart ----------
@@ -1169,7 +1357,7 @@ function resetZoom() { state.vp = { win: null, price: null }; state.tw = null; d
 
 const cv = $("cv");
 cv.addEventListener("wheel", (e) => {
-  const h = state.hit; if (!h) return;
+  const h = state.hit; if (!h || h.view === "heatmap") return;
   e.preventDefault();
   if (h.timeView) {
     const x = e.clientX - cv.getBoundingClientRect().left;
@@ -1191,7 +1379,7 @@ cv.addEventListener("mousedown", (e) => {
   cv.classList.add("grab");
 });
 window.addEventListener("mousemove", (e) => {
-  if (!drag || !state.hit) return;
+  if (!drag || !state.hit || state.hit.view === "heatmap") return;
   const h = state.hit, dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
   if (!drag.moved) return;
@@ -1218,6 +1406,20 @@ $("cv").addEventListener("mousemove", (e) => {
   if (!hit) return;
   const rect = e.target.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
   if (hit.timeView) return hit.tipFn(hit, tip, rect, x, y);
+  if (state.view === "chain" && (state.ladderCells || []).length) {
+    const c = state.ladderCells.find(c => x >= c.x && x <= c.x + c.w && y >= c.y && y < c.y + c.h);
+    if (!c) cv.style.cursor = "";
+    else {
+    tip.innerHTML = `<b>${c.inst} ${fmtK(c.r.strike, c.inst)}</b><br>Net ${money(c.r.net)}<br>Calls ${money(c.r.call)} · Puts ${money(c.r.put)}` +
+      (c.first ? `<br>First reading today ${money(c.first)}` : "");
+    tip.style.display = "block";
+    const tw = tip.offsetWidth, thh = tip.offsetHeight;
+    tip.style.left = Math.max(4, Math.min(rect.width - tw - 4, x + 14 + tw > rect.width ? x - tw - 14 : x + 14)) + "px";
+    tip.style.top = Math.min(rect.height - thh - 4, Math.max(4, y - thh / 2)) + "px";
+    cv.style.cursor = "pointer";
+    return;
+    }
+  }
   const { P, lo, hi, rows, step, inst, view, extra } = hit;
   if (x < P.l || x > P.r || y < P.t || y > P.b) { tip.style.display = "none"; return; }
   let html = null;
@@ -1226,6 +1428,14 @@ $("cv").addEventListener("mousemove", (e) => {
     const best = extra.candles[Math.max(0, Math.min(extra.candles.length - 1, idx))];
     if (best) html = `<b>${new Date(best.time * 1000).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })}</b><br>` +
       `O ${fmtP(best.open, inst)} H ${fmtP(best.high, inst)}<br>L ${fmtP(best.low, inst)} C ${fmtP(best.close, inst)}`;
+    const price = hi - (y - P.t) / (P.b - P.t) * (hi - lo);
+    const lv = (extra.levels || []).slice().sort((a, b) => Math.abs(a.at - price) - Math.abs(b.at - price))[0];
+    if (best && lv) {
+      const s = lv.series, tEnd = best.time + state.tf * 60;
+      let v = null; for (let k = 0; k < s.t.length && s.t[k] <= tEnd; k++) v = s.v[k];
+      if (best === extra.candles[extra.candles.length - 1] || s.t.length < 2) v = lv.net;
+      html += `<br>${lv.name} ${fmtK(lv.strike, lv.name)}: ${v == null ? "no data yet" : money(v)} then · ${money(lv.net)} now`;
+    }
   } else {
     const price = hi - (y - P.t) / (P.b - P.t) * (hi - lo);
     let r = null;
@@ -1243,7 +1453,15 @@ $("cv").addEventListener("mousemove", (e) => {
   tip.style.left = Math.max(4, Math.min(rect.width - tw - 4, x + 14 + tw > rect.width ? x - tw - 14 : x + 14)) + "px";
   tip.style.top = Math.min(rect.height - thh - 4, Math.max(4, y - thh / 2)) + "px";
 });
-$("cv").addEventListener("mouseleave", () => $("tip").style.display = "none");
+$("cv").addEventListener("mouseleave", () => { $("tip").style.display = "none"; cv.style.cursor = ""; });
+cv.addEventListener("click", (e) => {
+  if (state.view !== "chain" || !(state.ladderCells || []).length) return;
+  const rect = cv.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const c = state.ladderCells.find(c => x >= c.x && x <= c.x + c.w && y >= c.y && y < c.y + c.h);
+  if (!c) return;
+  $("tip").style.display = "none"; cv.style.cursor = "";
+  if (c.inst !== state.inst) select(c.inst);
+});
 
 function renderFoot() {
   const d = state.data;

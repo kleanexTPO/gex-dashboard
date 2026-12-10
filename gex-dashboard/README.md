@@ -4,6 +4,9 @@ Gamma exposure dashboard for SPY, QQQ, SPX, NDX, ES and NQ. Python 3.9+ only, no
 
 ## Run
 
+On Windows, double-click `start_dashboard.bat` (starts the server and opens the page). To have it start by
+itself every time you log in, run `install_autostart.bat` once (`uninstall_autostart.bat` undoes it).
+
 ```
 cd gex-dashboard
 python3 server.py            # live data, open http://localhost:8050
@@ -19,22 +22,31 @@ The UI uses IBM Plex Sans and Plex Mono, bundled in `static/fonts/` (OFL licence
 - **Regime banner**: positive/negative regime, above/below HVL, net GEX, mean reversion vs trend.
 - **Levels view**: net dealer gamma per strike (green +, red −) with GEX 1–10 labels, HVL, call resistance,
   put support and the 1-day max/min.
-- **Price + GEX view**: candlesticks (white up, grey down) or a line, on 5/15/30/60-minute bars from Yahoo,
-  with call and put gamma per strike docked on the right edge of the same price axis.
+- **Price view**: candlesticks (white up, blue down) or a line, on 1/5/15/30/60-minute bars (Schwab, or Yahoo),
+  with the largest GEX levels drawn as rows of dots, one per bar. A dot's size and brightness is the net gamma at
+  that strike at that time, so a level visibly builds or unwinds through the day (yellow = positive, purple =
+  negative, white = the largest level). Labels show each level's strength vs the largest (%) and ▲/▼ for building
+  or unwinding. Top 5/8/12 picks how many levels; the overlay menu adds another instrument's top levels
+  (SPY, SPX, QQQ or NDX; by default the paired one, e.g. SPY on SPX, QQQ on NDX), converted to this price by the
+  ratio of the two prices. Per-strike history is kept in `premium_data/nodes_<date>.json`
+  and only builds while the server is running (start it before the open); until then dots show today's value.
 - **Zoom** on every view: scroll to zoom, drag to pan, scroll over the price axis (or hold Shift) to zoom price,
   double-click or Reset to go back. The +/− buttons do the same. Full screen button (or press F) on every view.
 - **GEX by DTE view**: gamma per strike stacked and coloured by days to expiry (0DTE, 1-2d, 3-7d, 8-30d, 31d+)
   with call wall, put wall and max pain.
 - **Greeks view**: delta, vanna and charm exposure per strike (or gamma), with a summary line: which way charm
   and vanna hedging pushes (dealers buy or sell), and a "hedging lean" when both agree.
-- **Levels over time view**: price with HVL, call resistance and put support as they moved through the day, and
-  net GEX, charm, vanna or delta over time underneath. Uses the 0DTE window when the expiry filter is 0DTE or ≤1 day,
-  otherwise ≤45 days. Recorded while the server runs (saved in `premium_data/`, so a restart keeps the day).
+- **Strike ladders** (Price view, right side): net GEX per strike for the current instrument, the overlay or its
+  paired index / ETF, and more columns when the window is wide, coloured purple (most negative) to yellow (most
+  positive). White strike = spot, ★ = largest level, chips = change since the first reading today. Click a row to
+  open that instrument. The Ladders button collapses or expands them.
 - **Net premium view**: price line with net call premium and net put premium through the session, a Net Prem
   toggle (calls minus puts), and net volume (bullish minus bearish contracts) as a green/red area underneath.
   Totals across the top: volume, gross premium, net call, net put, net premium. See "Net premium" below for how
   it is estimated from free data.
-- **Side panel**: all levels with distance from price, the GEX 1–10 list, call/put GEX, P/C OI ratio.
+- **Side panel**: a Dealer positioning card (long or short gamma, net GEX, DEX, vanna, charm and a plain-language read),
+  all levels with distance from price, the GEX 1–10 list, call/put GEX and P/C OI ratio. Click a section header to
+  collapse or expand it; the app remembers your choice.
 - **All-tickers table** for SPY, QQQ, SPX, NDX, ES, NQ. Click a row to open it. Hover any chart for details.
 
 Definitions: HVL = price where total dealer gamma changes sign (re-priced across ±6% with Black-Scholes and each

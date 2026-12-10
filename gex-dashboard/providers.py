@@ -233,10 +233,10 @@ class YahooFuturesPrice:
 
 
 class YahooCandles:
-    """Intraday bars (5/15/30/60 min) from Yahoo's public chart endpoint."""
+    """Intraday bars (1/5/15/30/60 min) from Yahoo's public chart endpoint."""
 
     URL = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?interval={iv}m&range={rng}&includePrePost=false"
-    RANGE = {5: "2d", 15: "5d", 30: "10d", 60: "1mo"}
+    RANGE = {1: "1d", 5: "2d", 15: "5d", 30: "10d", 60: "1mo"}
 
     def get_candles(self, symbol, minutes=5):
         rng = self.RANGE.get(minutes, "2d")

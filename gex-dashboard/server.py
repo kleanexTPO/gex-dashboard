@@ -21,6 +21,7 @@ from urllib.parse import parse_qs, urlparse
 mimetypes.add_type("font/woff2", ".woff2")
 
 import gex
+import nodes
 import providers
 import recorder
 import schwab
@@ -57,9 +58,11 @@ class Cache:
 
 
 class App:
-    def __init__(self, provider, fut_provider, refresh, candles=None):
+    def __init__(self, provider, fut_provider, refresh, candles=None, demo=False):
         self.provider, self.fut, self.refresh = provider, fut_provider, refresh
         self.candle_src = candles
+        # per-strike GEX through the session, for the Price + GEX chart's dotted levels
+        self.nodes = nodes.DemoNodeHistory() if demo else nodes.NodeHistory(os.path.join(HERE, "premium_data"))
         self.chains = Cache(refresh)
         self.results = Cache(refresh)
         self.rec = recorder.Recorder(os.path.join(HERE, "recordings"))   # recording mode, off unless enabled
@@ -74,7 +77,16 @@ class App:
     def gex(self, inst, max_dte, fut_override):
         spec = INSTRUMENTS[inst]
         key = (inst, max_dte, fut_override)
-        return self.results.get(key, lambda: self._compute(inst, spec, max_dte, fut_override))
+
+        def compute():
+            res = self._compute(inst, spec, max_dte, fut_override)
+            if fut_override is None:
+                try:
+                    self.nodes.add(inst, max_dte, res)
+                except Exception:
+                    traceback.print_exc()
+            return res
+        return self.results.get(key, compute)
 
     def candles(self, inst, minutes=5):
         sym = INSTRUMENTS[inst]["chart"]
@@ -283,6 +295,22 @@ def make_handler(app):
                     traceback.print_exc()
                     body = json.dumps({"error": "%s: %s" % (type(e).__name__, e)}).encode()
                     return self._send(502, body, "application/json")
+            if u.path == "/api/nodes":
+                # per-strike net GEX through today's session: {"points": [{"t": ..., "n": [[strike, net], ...]}]}
+                q = parse_qs(u.query)
+                inst = q.get("inst", ["SPY"])[0].upper()
+                dte = q.get("dte", ["45"])[0]
+                if inst not in INSTRUMENTS:
+                    return self._send(400, b'{"error":"unknown instrument"}', "application/json")
+                try:
+                    w = None if dte == "all" else int(dte)
+                    cur = app.gex(inst, w, None)
+                    body = app.nodes.series(inst, w, cur)
+                    return self._send(200, json.dumps(body).encode(), "application/json")
+                except Exception as e:
+                    traceback.print_exc()
+                    body = json.dumps({"error": "%s: %s" % (type(e).__name__, e)}).encode()
+                    return self._send(502, body, "application/json")
             if u.path == "/api/record":
                 # /api/record -> status;  /api/record?on=1 or ?on=0 -> start / stop recording
                 on = parse_qs(u.query).get("on", [None])[0]
@@ -300,8 +328,8 @@ def make_handler(app):
                         if inst not in INSTRUMENTS:
                             return self._send(400, b'{"error":"unknown instrument"}', "application/json")
                         tf = int(q.get("tf", ["5"])[0])
-                        if tf not in (5, 15, 30, 60):
-                            return self._send(400, b'{"error":"tf must be 5, 15, 30 or 60"}', "application/json")
+                        if tf not in (1, 5, 15, 30, 60):
+                            return self._send(400, b'{"error":"tf must be 1, 5, 15, 30 or 60"}', "application/json")
                         res = {"candles": app.candles(inst, tf)}
                     return self._send(200, json.dumps(res).encode(), "application/json")
                 except Exception as e:
@@ -394,7 +422,7 @@ def main():
         prov = providers.PROVIDERS[name]()
         fut = providers.DemoFuturesPrice() if a.demo else providers.YahooFuturesPrice()
         candles = providers.DemoCandles() if a.demo else providers.YahooCandles()
-    app = App(prov, fut, a.refresh, candles)
+    app = App(prov, fut, a.refresh, candles, demo=a.demo)
     if a.record:
         if a.demo:
             print("Recording is ignored in --demo mode (the data is synthetic).")

@@ -1,12 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <module type="JAVA_MODULE" version="4">
+  <component name="FacetManager">
+    <facet type="Python" name="Python">
+      <configuration sdkName="~\Downloads\gex-dashboard\untitled\.venv" />
+    </facet>
+  </component>
   <component name="NewModuleRootManager" inherit-compiler-output="true">
     <exclude-output />
     <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/gex-dashboard" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/gex-dashboard/motivewave/src" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/untitled/.venv" />
+      <excludeFolder url="file://$MODULE_DIR$/gex-dashboard/__pycache__" />
+      <excludeFolder url="file://$MODULE_DIR$/gex-dashboard/recordings" />
+      <excludeFolder url="file://$MODULE_DIR$/gex-dashboard/premium_data" />
+      <excludeFolder url="file://$MODULE_DIR$/exportToHTML" />
+      <excludeFolder url="file://$MODULE_DIR$/out" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="library" name="~\Downloads\gex-dashboard\untitled\.venv interpreter library" level="application" />
   </component>
 </module>

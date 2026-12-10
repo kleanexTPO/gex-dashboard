@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+untitled/.venv/
+
+# Schwab credentials: never commit these
+gex-dashboard/schwab_config.json
+gex-dashboard/schwab_tokens.json
+
+# Generated data (already-committed files stay tracked; new days are not added)
+gex-dashboard/recordings/
+gex-dashboard/premium_data/nodes_*.json
+gex-dashboard/premium_data/*.tmp
+
+# IntelliJ
+out/
+.idea/workspace.xml
+.idea/shelf/
+exportToHTML/
+**/.idea/workspace.xml
